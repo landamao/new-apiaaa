@@ -25,6 +25,7 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getRequestGeneratedImages } from '../../api'
 import type { GeneratedImage } from '../../types'
+import { GeneratedImageThumbnail } from './generated-image-thumbnail'
 import { DetailSection } from './log-detail-layout'
 
 /**
@@ -55,21 +56,7 @@ export function RequestGeneratedImages(props: { requestId: string }) {
     >
       <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
         {images.map((image) => (
-          <a
-            key={image.id}
-            href={image.source_url || `/api/generated-images/${image.id}/file`}
-            target='_blank'
-            rel='noreferrer'
-            className='bg-muted/40 block overflow-hidden rounded border'
-          >
-            <img
-              src={image.source_url || `/api/generated-images/${image.id}/file`}
-              alt={image.prompt || t('Generated image')}
-              className='aspect-square w-full object-cover'
-              loading='lazy'
-              referrerPolicy='no-referrer'
-            />
-          </a>
+          <GeneratedImageThumbnail key={image.id} image={image} />
         ))}
       </div>
     </DetailSection>

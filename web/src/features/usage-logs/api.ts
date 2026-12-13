@@ -174,6 +174,30 @@ export async function getRequestGeneratedImages(
   return res.data
 }
 
+export async function getGeneratedImageFile(
+  id: number,
+  signal: AbortSignal
+): Promise<Blob> {
+  // Only the dashboard client can attach the authorization header. Never send
+  // it to an upstream source_url, or put it in the image URL.
+  const { data } = await api.get<Blob>(`/api/generated-images/${id}/file`, {
+    responseType: 'blob',
+    signal,
+    disableDuplicate: true,
+    skipErrorHandler: true,
+  })
+  // The original can open in a new tab. Only give raster images a blob URL
+  // on the console's origin, never an error document or active SVG content.
+  if (
+    !(data instanceof Blob) ||
+    !data.size ||
+    !/^image\/(png|jpe?g|gif|webp|bmp|avif)(;|$)/i.test(data.type)
+  ) {
+    throw createServerError({ message: 'Failed to load image' })
+  }
+  return data
+}
+
 export async function getGeneratedImageStats(): Promise<GeneratedImageStatsResponse> {
   const res = await api.get('/api/generated-images/stats')
   return res.data

@@ -41,13 +41,11 @@ import {
 } from '../../api'
 import type { GeneratedImage, GeneratedImageFilters } from '../../types'
 import { CompactDateTimeRangePicker } from '../compact-date-time-range-picker'
+import { GeneratedImageThumbnail } from './generated-image-thumbnail'
 
 const PAGE_SIZE = 24
 
-/** imageUrl points the browser at the stored file through the admin route. */
-function imageUrl(image: GeneratedImage): string {
-  return `/api/generated-images/${image.id}/file`
-}
+type ImagePreview = GeneratedImage & { src: string }
 
 export function GeneratedImagesView(props: { isRoot: boolean }) {
   const { t } = useTranslation()
@@ -57,7 +55,7 @@ export function GeneratedImagesView(props: { isRoot: boolean }) {
   const [username, setUsername] = useState('')
   const [range, setRange] = useState<{ start?: Date; end?: Date }>({})
   const [filters, setFilters] = useState<GeneratedImageFilters>({})
-  const [preview, setPreview] = useState<GeneratedImage | null>(null)
+  const [preview, setPreview] = useState<ImagePreview | null>(null)
   const [pendingDelete, setPendingDelete] = useState<GeneratedImage | null>(
     null
   )
@@ -208,29 +206,10 @@ export function GeneratedImagesView(props: { isRoot: boolean }) {
               key={image.id}
               className='bg-muted/40 group relative overflow-hidden rounded-md border'
             >
-              <button
-                type='button'
-                className='block aspect-square w-full'
-                onClick={() => setPreview(image)}
-                aria-label={t('View image')}
-              >
-                {image.source_url ? (
-                  <img
-                    src={image.source_url}
-                    alt={image.prompt || t('Generated image')}
-                    className='size-full object-cover'
-                    loading='lazy'
-                    referrerPolicy='no-referrer'
-                  />
-                ) : (
-                  <img
-                    src={imageUrl(image)}
-                    alt={image.prompt || t('Generated image')}
-                    className='size-full object-cover'
-                    loading='lazy'
-                  />
-                )}
-              </button>
+              <GeneratedImageThumbnail
+                image={image}
+                onPreview={(src) => setPreview({ ...image, src })}
+              />
               <figcaption className='space-y-0.5 p-2 text-[11px] leading-tight'>
                 <div className='flex items-center justify-between gap-1'>
                   <span className='truncate font-medium'>{image.username}</span>
@@ -300,7 +279,7 @@ export function GeneratedImagesView(props: { isRoot: boolean }) {
         {preview && (
           <div className='space-y-3'>
             <img
-              src={preview.source_url || imageUrl(preview)}
+              src={preview.src}
               alt={preview.prompt || t('Generated image')}
               className='mx-auto max-h-[60dvh] rounded-md object-contain'
               referrerPolicy='no-referrer'
@@ -313,16 +292,14 @@ export function GeneratedImagesView(props: { isRoot: boolean }) {
                   : t('Link only')}
               </span>
               <span>#{preview.request_id || preview.id}</span>
-              {preview.source_url && (
-                <a
-                  className='underline'
-                  href={preview.source_url}
-                  target='_blank'
-                  rel='noreferrer'
-                >
-                  {t('Open original')}
-                </a>
-              )}
+              <a
+                className='underline'
+                href={preview.src}
+                target='_blank'
+                rel='noreferrer'
+              >
+                {t('Open original')}
+              </a>
             </div>
           </div>
         )}
