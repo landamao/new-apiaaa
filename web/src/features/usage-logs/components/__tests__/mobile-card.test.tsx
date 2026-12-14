@@ -366,3 +366,20 @@ it('shows the recorded IP and the relay user address on an admin card', async ()
   expect(await screen.findByText('82.157.178.5')).toBeVisible()
   expect(screen.getByText('user 120.239.48.134')).toBeVisible()
 })
+
+it('labels a no-output upstream failure apart from other errors', () => {
+  const errorLog = { ...log, type: 5, quota: 0, content: 'status_code=500' }
+  renderLogs({
+    logs: [
+      { ...errorLog, id: 11 },
+      {
+        ...errorLog,
+        id: 12,
+        content: 'status_code=400, Invalid signature',
+        other: JSON.stringify({ empty_failure: true }),
+      },
+    ],
+  })
+  expect(screen.getAllByText('Error')).toHaveLength(1)
+  expect(screen.getAllByText('No-output failure')).toHaveLength(1)
+})

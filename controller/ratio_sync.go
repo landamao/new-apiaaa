@@ -279,7 +279,7 @@ func FetchUpstreamRatios(c *gin.Context) {
 			testResults = append(testResults, dto.TestResult{
 				Name:   r.Name,
 				Status: "error",
-				Error:  r.Err,
+				Error:  common.PublicErrorText(r.Err),
 			})
 		} else {
 			testResults = append(testResults, dto.TestResult{
@@ -929,7 +929,7 @@ func fetchUpstreamPricingData(ctx context.Context, upstreams []dto.UpstreamDTO, 
 			}
 			if lastErr != nil {
 				logger.LogWarn(ctx, common.LogText("http error on %s: %s", chItem.Name, lastErr.Error()))
-				results[index] = upstreamResult{Name: uniqueName, Err: lastErr.Error()}
+				results[index] = upstreamResult{Name: uniqueName, Err: common.PublicError(lastErr).Error()}
 				return
 			}
 			defer resp.Body.Close()
