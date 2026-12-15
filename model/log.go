@@ -45,6 +45,55 @@ func buildLogLikeCondition(column string, value string) (string, string, error) 
 	return column + " LIKE ? ESCAPE '!'", pattern, nil
 }
 
+// applyLogClientFilter narrows logs to the client that called the gateway.
+// The normalized client name and the raw User-Agent are stored inside the
+// admin-only scope of the JSON other column, so they are read out of the JSON
+// per dialect and matched as a literal substring of the stored value.
+func applyLogClientFilter(tx *gorm.DB, value string) *gorm.DB {
+	if value == "" {
+		return tx
+	}
+	if common.UsingLogDatabase(common.DatabaseTypeClickHouse) {
+		pattern := "%" + escapeClickHouseLikeValue(value) + "%"
+		return tx.Where(
+			"(JSONExtractString(logs.other, 'admin_info', 'client_agent') LIKE ? OR JSONExtractString(logs.other, 'admin_info', 'user_agent') LIKE ?)",
+			pattern, pattern,
+		)
+	}
+	pattern := "%" + escapeLogLikeValue(value) + "%"
+	var agentCondition, userAgentCondition string
+	switch common.LogDatabaseType() {
+	case common.DatabaseTypeMySQL:
+		agentCondition = "CASE WHEN JSON_VALID(logs.other) THEN JSON_UNQUOTE(JSON_EXTRACT(logs.other, '$.admin_info.client_agent')) END LIKE ? ESCAPE '!'"
+		userAgentCondition = "CASE WHEN JSON_VALID(logs.other) THEN JSON_UNQUOTE(JSON_EXTRACT(logs.other, '$.admin_info.user_agent')) END LIKE ? ESCAPE '!'"
+	case common.DatabaseTypePostgreSQL:
+		agentCondition = "CASE WHEN logs.other LIKE '{%' THEN logs.other::jsonb #>> '{admin_info,client_agent}' END LIKE ? ESCAPE '!'"
+		userAgentCondition = "CASE WHEN logs.other LIKE '{%' THEN logs.other::jsonb #>> '{admin_info,user_agent}' END LIKE ? ESCAPE '!'"
+	default:
+		agentCondition = "CASE WHEN json_valid(logs.other) THEN json_extract(logs.other, '$.admin_info.client_agent') END LIKE ? ESCAPE '!'"
+		userAgentCondition = "CASE WHEN json_valid(logs.other) THEN json_extract(logs.other, '$.admin_info.user_agent') END LIKE ? ESCAPE '!'"
+	}
+	return tx.Where("("+agentCondition+" OR "+userAgentCondition+")", pattern, pattern)
+}
+
+// escapeLogLikeValue escapes a literal value for a LIKE pattern that uses
+// ESCAPE '!', so % and _ in the search text match themselves.
+func escapeLogLikeValue(input string) string {
+	input = strings.ReplaceAll(input, "!", "!!")
+	input = strings.ReplaceAll(input, "%", "!%")
+	input = strings.ReplaceAll(input, "_", "!_")
+	return input
+}
+
+// escapeClickHouseLikeValue escapes a literal value for ClickHouse LIKE,
+// whose escape character is the backslash.
+func escapeClickHouseLikeValue(input string) string {
+	input = strings.ReplaceAll(input, `\`, `\\`)
+	input = strings.ReplaceAll(input, `%`, `\%`)
+	input = strings.ReplaceAll(input, `_`, `\_`)
+	return input
+}
+
 func sanitizeClickHouseLikePattern(input string) (string, error) {
 	input = strings.ReplaceAll(input, `\`, `\\`)
 	input = strings.ReplaceAll(input, `_`, `\_`)
@@ -533,6 +582,8 @@ type LogFilter struct {
 	Group             string
 	RequestId         string
 	UpstreamRequestId string
+	Ip                string
+	Client            string
 }
 
 func (f LogFilter) apply(tx *gorm.DB) (*gorm.DB, error) {
@@ -554,6 +605,12 @@ func (f LogFilter) apply(tx *gorm.DB) (*gorm.DB, error) {
 	}
 	if f.UpstreamRequestId != "" {
 		tx = tx.Where("logs.upstream_request_id = ?", f.UpstreamRequestId)
+	}
+	if f.Ip != "" {
+		tx = tx.Where("logs.ip = ?", f.Ip)
+	}
+	if f.Client != "" {
+		tx = applyLogClientFilter(tx, f.Client)
 	}
 	if f.StartTimestamp != 0 {
 		tx = tx.Where("logs.created_at >= ?", f.StartTimestamp)

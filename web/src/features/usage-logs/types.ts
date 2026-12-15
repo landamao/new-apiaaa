@@ -56,6 +56,8 @@ export interface CommonLogFilters extends CommonFilters {
   username?: string
   requestId?: string
   upstreamRequestId?: string
+  ip?: string
+  client?: string
 }
 
 /**
@@ -549,6 +551,8 @@ export interface GetLogsParams {
   group?: string
   request_id?: string
   upstream_request_id?: string
+  ip?: string
+  client?: string
 }
 
 export interface ClientAgentUsageRow {
@@ -748,6 +752,8 @@ export interface GetLogStatsParams {
   group?: string
   request_id?: string
   upstream_request_id?: string
+  ip?: string
+  client?: string
 }
 
 export interface GetLogStatsResponse {
