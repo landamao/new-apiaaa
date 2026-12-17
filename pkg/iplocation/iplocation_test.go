@@ -7,6 +7,7 @@ import (
 )
 
 func TestLookup(t *testing.T) {
+	setOnlineEnabled(t, false)
 	assert.Equal(t, "中国 江苏省 南京市 南京新锋信息", Lookup("114.114.114.114"))
 	assert.Contains(t, Lookup("8.8.8.8"), "United States")
 	assert.Equal(t, InternalNetwork, Lookup("127.0.0.1"))

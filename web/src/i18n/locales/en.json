@@ -6826,7 +6826,7 @@
     "The name recipients see. Leave blank to use the site name.": "The name recipients see. Leave blank to use the site name.",
     "The new token will only be shown once. Copy it and store it securely.": "The new token will only be shown once. Copy it and store it securely.",
     "The OAuth account does not match the account linked to your profile.": "The OAuth account does not match the account linked to your profile.",
-    "The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.": "The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.",
+    "Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.": "Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.",
     "The pasted address is not a valid callback address": "The pasted address is not a valid callback address",
     "The plugin changed where it runs. Saving confirms the new range.": "The plugin changed where it runs. Saving confirms the new range.",
     "The plugin failed, so the reply goes on without its changes": "The plugin failed, so the reply goes on without its changes",

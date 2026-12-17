@@ -177,42 +177,28 @@ func exportLogs(c *gin.Context, all bool) {
 	common.ApiSuccess(c, gin.H{"count": count})
 }
 
-// fillLogIpLocations adds the place of each log's IP for display. The offline
-// database answers immediately; addresses it does not know may need the online
-// service, so those run in parallel with a small bound instead of one by one.
+// Look up each distinct IP once per page, with bounded network concurrency.
 func fillLogIpLocations(logs []*model.Log) {
-	var pending []*model.Log
-	for _, log := range logs {
-		if log == nil || strings.TrimSpace(log.Ip) == "" {
-			continue
+	byIP := make(map[string][]*model.Log)
+	for _, entry := range logs {
+		if entry != nil && strings.TrimSpace(entry.Ip) != "" {
+			byIP[entry.Ip] = append(byIP[entry.Ip], entry)
 		}
-		if place := iplocation.Lookup(log.Ip); place != "" {
-			log.IpLocation = place
-			continue
-		}
-		pending = append(pending, log)
 	}
-	if len(pending) == 0 {
-		return
-	}
-	var (
-		mu      sync.Mutex
-		workers sync.WaitGroup
-		queue   = make(chan *model.Log)
-	)
-	for range min(8, len(pending)) {
+	var workers sync.WaitGroup
+	queue := make(chan string)
+	for range min(8, len(byIP)) {
 		workers.Go(func() {
-			for log := range queue {
-				if place := iplocation.Lookup(log.Ip); place != "" {
-					mu.Lock()
-					log.IpLocation = place
-					mu.Unlock()
+			for ip := range queue {
+				place := iplocation.Lookup(ip)
+				for _, entry := range byIP[ip] {
+					entry.IpLocation = place
 				}
 			}
 		})
 	}
-	for _, log := range pending {
-		queue <- log
+	for ip := range byIP {
+		queue <- ip
 	}
 	close(queue)
 	workers.Wait()

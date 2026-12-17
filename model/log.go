@@ -193,6 +193,9 @@ func (log *Log) formatForViewer(visibility logOtherVisibility) {
 		log.Content = common.PublicErrorText(log.Content)
 	}
 	log.Other = common.PublicErrorFieldsJSON(formatLogOtherJSON(log.Other, log.Ip, visibility))
+	if visibility != logOtherVisibilityUser {
+		log.hideCDNEdges()
+	}
 }
 
 func GetLogByTokenId(tokenId int) (logs []*Log, err error) {

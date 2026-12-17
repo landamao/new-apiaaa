@@ -6802,7 +6802,7 @@
     "The name recipients see. Leave blank to use the site name.": "受信者に表示される名前です。空欄の場合はサイト名を使用します。",
     "The new token will only be shown once. Copy it and store it securely.": "新しいトークンは一度だけ表示されます。コピーして安全に保管してください。",
     "The OAuth account does not match the account linked to your profile.": "このOAuthアカウントは連携済みのアカウントと一致しません。",
-    "The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.": "オフラインのデータベースはほとんどの IPv4 アドレスに応答します。IPv6 などで応答がない場合は、アドレスが ip-api.com に送信されます。オフにするとすべての IP がこのサーバー内に留まり、所在地は表示されません。",
+    "Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.": "公開 IP を uapis.cn に送信して所在地を調べます。失敗時または無効時はオフラインデータベースを使用します。",
     "The pasted address is not a valid callback address": "貼り付けたアドレスは有効なコールバックアドレスではありません",
     "The plugin changed where it runs. Saving confirms the new range.": "プラグインの適用範囲が変わりました。保存すると新しい範囲を確定します。",
     "The plugin failed, so the reply goes on without its changes": "プラグインでエラーが起きたため、変更なしで回答を続けます",

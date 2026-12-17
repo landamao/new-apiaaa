@@ -6802,7 +6802,7 @@
     "The name recipients see. Leave blank to use the site name.": "收件人看到的寄件人名稱，留空使用網站名稱。",
     "The new token will only be shown once. Copy it and store it securely.": "新令牌僅顯示一次。請複製並妥善保存。",
     "The OAuth account does not match the account linked to your profile.": "此 OAuth 帳號與已綁定的帳號不一致。",
-    "The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.": "離線庫能回答大部分 IPv4 位址。查不到時（例如 IPv6）會把位址送到 ip-api.com 查詢。關掉後所有 IP 都不出這台伺服器，查不到位址就不顯示歸屬地。",
+    "Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.": "將公網 IP 傳送至 uapis.cn 查詢歸屬地。查詢失敗或關閉此開關時使用離線 IP 庫。",
     "The pasted address is not a valid callback address": "貼上的網址不是有效的回呼網址",
     "The plugin changed where it runs. Saving confirms the new range.": "外掛更新後改了適用範圍，儲存即確認新的範圍。",
     "The plugin failed, so the reply goes on without its changes": "外掛出錯，回覆會不帶它的改動繼續傳送",

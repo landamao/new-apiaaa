@@ -3,6 +3,7 @@ package model
 import (
 	"encoding/json"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 
@@ -321,4 +322,73 @@ func formatLogOtherJSON(value string, recordedIP string, visibility logOtherVisi
 		return "{}"
 	}
 	return string(formatted)
+}
+
+// hideCDNEdges changes the viewer copy only. Proxy trust controls routing and
+// cannot identify CDN ownership, especially when TRUSTED_PROXIES is any.
+func (log *Log) hideCDNEdges() {
+	raw := strings.TrimSpace(os.Getenv("LOG_CDN_IPS"))
+	if raw == "" {
+		return
+	}
+	edges := strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ' ' })
+	legacy := slices.Contains(edges, log.Ip)
+	if legacy {
+		log.Ip = ""
+		log.IpLocation = ""
+	}
+	if !legacy && !slices.ContainsFunc(edges, func(ip string) bool { return strings.Contains(log.Other, ip) }) {
+		return
+	}
+	var values, admin map[string]json.RawMessage
+	if common.UnmarshalJsonStr(log.Other, &values) != nil || common.Unmarshal(values[logOtherAdminInfoKey], &admin) != nil || admin == nil {
+		return
+	}
+	var chain, forwarded, relay string
+	_ = common.Unmarshal(admin[common.LogOtherForwardedForKey], &chain)
+	_ = common.Unmarshal(admin[common.LogOtherForwardedClientKey], &forwarded)
+	_ = common.Unmarshal(admin[common.LogOtherUpstreamRelayIpKey], &relay)
+	if legacy {
+		log.Ip = common.FirstPublicForwardedIP(chain, edges...)
+		if log.Ip == "" {
+			log.Ip = common.FirstPublicForwardedIP(forwarded, edges...)
+		}
+	}
+	if slices.Contains(edges, relay) {
+		delete(admin, common.LogOtherUpstreamRelayIpKey)
+	}
+	if slices.Contains(edges, forwarded) || forwarded == log.Ip {
+		delete(admin, common.LogOtherForwardedClientKey)
+	}
+	if chain != "" {
+		var kept []string
+		for hop := range strings.SplitSeq(chain, ",") {
+			ip := common.NormalizeRequestIP(hop)
+			if ip != "" && !slices.Contains(edges, ip) {
+				kept = append(kept, ip)
+			}
+		}
+		if len(kept) == 0 {
+			delete(admin, common.LogOtherForwardedForKey)
+		} else {
+			admin[common.LogOtherForwardedForKey], _ = common.Marshal(strings.Join(kept, ", "))
+		}
+	}
+	var info []common.RequestIPInfo
+	if common.Unmarshal(admin[common.LogOtherIpInfoKey], &info) == nil {
+		info = slices.DeleteFunc(info, func(item common.RequestIPInfo) bool { return slices.Contains(edges, item.IP) || item.IP == log.Ip })
+		if len(info) == 0 {
+			delete(admin, common.LogOtherIpInfoKey)
+		} else {
+			admin[common.LogOtherIpInfoKey], _ = common.Marshal(info)
+		}
+	}
+	encoded, err := common.Marshal(admin)
+	if err != nil {
+		return
+	}
+	values[logOtherAdminInfoKey] = encoded
+	if out, err := common.Marshal(values); err == nil {
+		log.Other = string(out)
+	}
 }

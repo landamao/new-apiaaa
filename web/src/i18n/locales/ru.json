@@ -6802,7 +6802,7 @@
     "The name recipients see. Leave blank to use the site name.": "Имя, которое увидят получатели. Оставьте пустым для использования названия сайта.",
     "The new token will only be shown once. Copy it and store it securely.": "Новый токен будет показан только один раз. Скопируйте его и сохраните в безопасном месте.",
     "The OAuth account does not match the account linked to your profile.": "Этот аккаунт OAuth не совпадает с аккаунтом, привязанным к профилю.",
-    "The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.": "Автономная база отвечает для большинства адресов IPv4. Если ответа нет, например для IPv6, адрес отправляется на ip-api.com. Отключите, чтобы все IP оставались на этом сервере; тогда местоположение не показывается.",
+    "Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.": "Публичные IP отправляются на uapis.cn. При ошибке или отключении опции используется локальная база.",
     "The pasted address is not a valid callback address": "Вставленный адрес не является допустимым адресом обратного вызова",
     "The plugin changed where it runs. Saving confirms the new range.": "Плагин изменил область действия. Сохранение подтверждает новую область.",
     "The plugin failed, so the reply goes on without its changes": "Плагин дал сбой: ответ уйдёт без его изменений",

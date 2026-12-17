@@ -1,19 +1,21 @@
 package iplocation
 
 import (
-	"bytes"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
+	"golang.org/x/sync/singleflight"
 )
 
-// onlineEndpoint is the free ip-api.com JSON endpoint. It answers a single
-// address without an API key, within a rate limit of 45 requests per minute.
-const onlineEndpoint = "http://ip-api.com/json/"
+// onlineEndpoint is the IP information service at uapis.cn. It answers a single
+// address without an API key and returns a region plus a carrier.
+const onlineEndpoint = "https://uapis.cn/api/v1/network/ipinfo?ip="
 
 // onlineTimeout bounds one lookup so a slow service cannot hold a log page.
 const onlineTimeout = 2500 * time.Millisecond
@@ -31,10 +33,10 @@ var (
 	onlineCacheMu sync.RWMutex
 	onlineCache   = make(map[string]onlineAnswer)
 	// onlineInFlight collapses concurrent lookups of the same address.
-	onlineInFlight sync.Map
+	onlineInFlight singleflight.Group
 )
 
-// OnlineEnabled reports whether a missing offline answer may be looked up
+// OnlineEnabled reports whether public addresses may be looked up
 // online. The operator can turn it off to keep every user IP on this host.
 func OnlineEnabled() bool {
 	common.OptionMapRWMutex.RLock()
@@ -53,36 +55,37 @@ func lookupOnlineCached(ip string, now time.Time) string {
 	if ok && now.Before(cached.expiresAt) {
 		return cached.place
 	}
-	if _, busy := onlineInFlight.LoadOrStore(ip, struct{}{}); busy {
-		// Another request is asking already; wait for its answer briefly.
-		for range 20 {
-			time.Sleep(50 * time.Millisecond)
-			onlineCacheMu.RLock()
-			answer, found := onlineCache[ip]
-			onlineCacheMu.RUnlock()
-			if found && now.Before(answer.expiresAt) {
-				return answer.place
-			}
+	result, _, _ := onlineInFlight.Do(ip, func() (any, error) {
+		onlineCacheMu.RLock()
+		current, hit := onlineCache[ip]
+		onlineCacheMu.RUnlock()
+		if hit && now.Before(current.expiresAt) {
+			return current.place, nil
 		}
-		return ""
-	}
-	defer onlineInFlight.Delete(ip)
-
-	place := lookupOnline(ip)
-	onlineCacheMu.Lock()
-	if len(onlineCache) > 10000 {
-		onlineCache = make(map[string]onlineAnswer)
-	}
-	onlineCache[ip] = onlineAnswer{place: place, expiresAt: now.Add(onlineCacheTTL)}
-	onlineCacheMu.Unlock()
-	return place
+		place := lookupOnline(ip)
+		ttl := onlineCacheTTL
+		if place == "" {
+			ttl = time.Minute
+		}
+		onlineCacheMu.Lock()
+		if len(onlineCache) >= 10000 {
+			clear(onlineCache)
+		}
+		onlineCache[ip] = onlineAnswer{place: place, expiresAt: now.Add(ttl)}
+		onlineCacheMu.Unlock()
+		return place, nil
+	})
+	return result.(string)
 }
 
-// lookupOnline asks ip-api.com for one address. Any failure yields "", so a
-// log page still renders when the service is unreachable.
-func lookupOnline(ip string) string {
-	client := &http.Client{Timeout: onlineTimeout}
-	response, err := client.Get(onlineEndpoint + ip + "?lang=zh-CN&fields=status,country,regionName,city,isp")
+// lookupOnline is replaced in tests so no test reaches the network.
+var lookupOnline = lookupOnlineService
+
+// lookupOnlineService asks uapis.cn for one address. Any failure yields "", so
+// a log page still renders when the service is unreachable.
+func lookupOnlineService(ip string) string {
+	client := &http.Client{Timeout: onlineTimeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	response, err := client.Get(onlineEndpoint + url.QueryEscape(ip))
 	if err != nil {
 		return ""
 	}
@@ -94,21 +97,32 @@ func lookupOnline(ip string) string {
 	if err != nil {
 		return ""
 	}
+	return parseUAPI(ip, body)
+}
+
+func parseUAPI(ip string, body []byte) string {
 	var answer struct {
-		Status     string `json:"status"`
-		Country    string `json:"country"`
-		RegionName string `json:"regionName"`
-		City       string `json:"city"`
-		Isp        string `json:"isp"`
+		IP     string `json:"ip"`
+		Region string `json:"region"`
+		Isp    string `json:"isp"`
+		Llc    string `json:"llc"`
 	}
-	decoder := bytes.NewReader(body)
-	if err := common.DecodeJson(decoder, &answer); err != nil {
+	if err := common.Unmarshal(body, &answer); err != nil || !net.ParseIP(ip).Equal(net.ParseIP(answer.IP)) {
 		return ""
 	}
-	if !strings.EqualFold(answer.Status, "success") {
+	// A failed lookup answers with {"code": ...} and no region.
+	parts := strings.Fields(answer.Region)
+	if len(parts) == 0 {
 		return ""
 	}
-	return formatPlace(answer.Country, answer.RegionName, answer.City, answer.Isp)
+	carrier := strings.TrimSpace(answer.Llc)
+	if carrier == "" {
+		carrier = strings.TrimSpace(answer.Isp)
+	}
+	if carrier != "" {
+		parts = append(parts, carrier)
+	}
+	return formatPlace(parts...)
 }
 
 // formatPlace joins the online answer parts, dropping empty and repeated ones.

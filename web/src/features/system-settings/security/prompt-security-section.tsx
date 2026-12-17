@@ -22,7 +22,6 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { Input } from '@/components/ui/input'
 import {
   Form,
   FormControl,
@@ -32,6 +31,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -254,7 +254,7 @@ export function PromptSecuritySection({
                     <FormLabel>{t('Look up IP locations online')}</FormLabel>
                     <FormDescription>
                       {t(
-                        'The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.'
+                        'Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.'
                       )}
                     </FormDescription>
                   </SettingsSwitchContent>

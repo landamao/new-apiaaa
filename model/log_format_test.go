@@ -284,3 +284,22 @@ func TestFormatUserLogsHidesIp(t *testing.T) {
 	assert.Equal(t, "中国 北京市", ownLogs[0].IpLocation)
 	assert.Contains(t, ownLogs[0].Other, "198.51.100.7")
 }
+
+func TestUsageLogDisplayOmitsConfiguredCDNEdges(t *testing.T) {
+	t.Setenv("TRUSTED_PROXIES", "any")
+	t.Setenv("LOG_CDN_IPS", "203.0.113.1, 203.0.113.2")
+	logs := []*Log{
+		{Ip: "198.51.100.1", Other: `{"admin_info":{"upstream_relay_ip":"203.0.113.1","ip_info":[{"ip":"203.0.113.1","sources":["remote"]},{"ip":"198.51.100.7","sources":["forwarded"]}],"forwarded_for":"198.51.100.1"}}`},
+		{Ip: "203.0.113.2", Other: `{"admin_info":{"forwarded_for":"198.51.100.2","forwarded_client_ip":"198.51.100.2"}}`},
+		{Ip: "203.0.113.1", Other: `{"admin_info":{"forwarded_for":"10.1.1.1"}}`},
+		{Ip: "198.51.100.8", Other: `{"admin_info":{"upstream_relay_ip":"198.51.100.9","forwarded_for":"198.51.100.10"}}`},
+	}
+	FormatAdminLogs(logs)
+	assert.Equal(t, "198.51.100.1", logs[0].Ip)
+	assert.NotContains(t, logs[0].Other, "203.0.113.1")
+	assert.Contains(t, logs[0].Other, "198.51.100.7")
+	assert.Equal(t, "198.51.100.2", logs[1].Ip)
+	assert.Empty(t, logs[2].Ip)
+	assert.Contains(t, logs[3].Other, "198.51.100.9")
+	assert.Contains(t, logs[3].Other, "198.51.100.10")
+}

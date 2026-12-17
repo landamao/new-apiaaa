@@ -1,11 +1,10 @@
 // Package iplocation turns an IP address into a readable place such as
 // "中国 湖北省 襄阳市 电信".
 //
-// The offline ip2region database embedded in the binary answers most IPv4
-// addresses without any network call. When it has no answer — IPv6 addresses,
-// private ranges and addresses the database does not know — the lookup can ask
-// an online service instead, unless the operator turns that off. Online answers
-// are cached in memory so one address is asked for once.
+// The online service at uapis.cn answers addresses when the operator keeps the
+// online lookup on; the ip2region database embedded in the binary is the
+// fallback when it is off or cannot answer. Online answers are cached in memory
+// so one address is asked for once.
 package iplocation
 
 import (
@@ -47,8 +46,7 @@ func Lookup(ip string) string {
 	return resolve(ip, time.Now())
 }
 
-// resolve looks the address up offline first and asks the online service only
-// when the offline answer is missing. now lets tests control cache expiry.
+// Online results take precedence. A failed lookup falls back to ip2region.
 func resolve(ip string, now time.Time) string {
 	parsed := net.ParseIP(strings.TrimSpace(ip))
 	if parsed == nil {
@@ -57,13 +55,12 @@ func resolve(ip string, now time.Time) string {
 	if parsed.IsLoopback() || parsed.IsPrivate() || parsed.IsLinkLocalUnicast() || parsed.IsUnspecified() {
 		return InternalNetwork
 	}
-	if place := lookupOffline(parsed); place != "" {
-		return place
+	if parsed.IsGlobalUnicast() && OnlineEnabled() {
+		if place := lookupOnlineCached(parsed.String(), now); place != "" {
+			return place
+		}
 	}
-	if !OnlineEnabled() {
-		return ""
-	}
-	return lookupOnlineCached(parsed.String(), now)
+	return lookupOffline(parsed)
 }
 
 // lookupOffline reads the embedded IPv4 database.

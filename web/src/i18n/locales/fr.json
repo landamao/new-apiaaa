@@ -6802,7 +6802,7 @@
     "The name recipients see. Leave blank to use the site name.": "Nom affiché aux destinataires. Laissez vide pour utiliser le nom du site.",
     "The new token will only be shown once. Copy it and store it securely.": "Le nouveau jeton ne sera affiché qu’une seule fois. Copiez-le et conservez-le en lieu sûr.",
     "The OAuth account does not match the account linked to your profile.": "Ce compte OAuth ne correspond pas au compte associé à votre profil.",
-    "The offline database answers most IPv4 addresses. When it has no answer, such as for IPv6, the address is sent to ip-api.com. Turn this off to keep every user IP on this server; those addresses then show no location.": "La base hors ligne répond pour la plupart des adresses IPv4. Sans réponse, par exemple pour IPv6, l’adresse est envoyée à ip-api.com. Désactivez cette option pour garder toutes les adresses IP sur ce serveur ; elles n’affichent alors aucune localisation.",
+    "Send public IP addresses to uapis.cn for location lookup. Use the offline database if the service fails or this switch is off.": "Les IP publiques sont envoyées à uapis.cn. En cas d’échec ou si cette option est désactivée, la base locale est utilisée.",
     "The pasted address is not a valid callback address": "L’adresse collée n’est pas une adresse de rappel valide",
     "The plugin changed where it runs. Saving confirms the new range.": "Le plugin a changé là où il s’applique. Enregistrer confirme la nouvelle portée.",
     "The plugin failed, so the reply goes on without its changes": "Le plugin a échoué : la réponse continue sans ses modifications",
