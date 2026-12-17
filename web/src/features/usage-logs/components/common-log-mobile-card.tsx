@@ -227,7 +227,7 @@ export function CommonLogMobileCard<TData>(props: {
       {props.canViewIp && log.ip && (
         <div className='text-muted-foreground flex min-w-0 flex-col gap-0.5 font-mono text-xs'>
           <span className='truncate'>{log.ip}</span>
-          {relayUser && (
+          {relayUser && relayUser !== log.ip && (
             <span className='text-foreground/80 truncate font-medium'>
               {`${t('user')} ${relayUser}`}
             </span>
