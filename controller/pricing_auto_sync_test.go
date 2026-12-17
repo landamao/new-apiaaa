@@ -110,6 +110,26 @@ func TestPricingAutoSyncPlanPriorityAndNormalization(t *testing.T) {
 			wantNormalized: 1,
 		},
 		{
+			name:  "free tier is pinned to zero and ignores the upstream price",
+			local: pricingAutoSyncTestLocal(map[string]any{"model_ratio": map[string]float64{"deepseek-v4.1-flash-free": 1}}),
+			names: []string{"deepseek-v4.1-flash-free"},
+			sources: []pricingAutoSyncSource{
+				pricingAutoSyncTestSource("Channel(1)", map[string]any{"model_ratio": map[string]float64{"deepseek-v4.1-flash-free": 5}}),
+			},
+			wantSelections: map[string]map[string]any{"deepseek-v4.1-flash-free": {
+				"ModelRatio":                   float64(0),
+				"CompletionRatio":              float64(0),
+				"CacheRatio":                   float64(0),
+				"CreateCacheRatio":             float64(0),
+				"ImageRatio":                   float64(0),
+				"AudioRatio":                   float64(0),
+				"AudioCompletionRatio":         float64(0),
+				"ModelPrice":                   float64(0),
+				"billing_setting.billing_mode": billing_setting.BillingModeRatio,
+				"billing_setting.billing_expr": "",
+			}},
+		},
+		{
 			name:  "no source is reported unmatched",
 			local: pricingAutoSyncTestLocal(map[string]any{"model_ratio": map[string]float64{"private-model": 2}}),
 			names: []string{"private-model"},
