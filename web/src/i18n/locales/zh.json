@@ -3048,7 +3048,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相关项目",
     "footer.defaultCopyright": "版权所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
+    "footer.newapi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
     "For a stronger password": "让密码更强",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高级自定义渠道仅对 /v1/responses 且不做协议转换的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "对于 2025 年 5 月 10 日之后添加的渠道，在部署时无需从模型名称中移除 \".\"",
@@ -8011,6 +8011,17 @@
     "Zhipu V4": "智谱 V4",
     "Zoom": "缩放",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "提示词告警",
+    "When a blacklist keyword matches": "命中黑名单关键词时",
+    "Reject request (403)": "直接拒绝请求（403）",
+    "Log warning and allow request": "记录告警并放行请求",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "「直接拒绝」会在请求到达上游模型前返回 403 prompt_blocked。「记录告警」会放行请求，并在使用日志中写入一条「提示词告警」记录，包含命中的关键词、用户、令牌与 IP，管理员可在日志页按类型筛选后人工审查。",
+    "Add common sexual-content preset": "一键追加常见色情词预设",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "被封禁关键词的 JSON 数组。匹配时做 Unicode 规范化并忽略大小写；最多 512 项。预设按钮会追加常见中文色情词汇，不会删除已有条目。",
+    "Prompt blacklist cannot exceed 512 entries": "提示词黑名单最多只能有 512 项",
+    "Prompt blacklist must be a valid JSON string array": "提示词黑名单必须是有效的 JSON 字符串数组",
+    "All preset words are already in the list": "预设词已全部在列表中",
+    "Added {{count}} preset words": "已添加 {{count}} 个预设词"
   }
 }

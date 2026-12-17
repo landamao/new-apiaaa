@@ -28,6 +28,23 @@ func TestNormalizePromptTextAndBlacklist(t *testing.T) {
 	assert.ElementsMatch(t, []string{"strasse", "api"}, words)
 }
 
+func TestPromptBlacklistMode(t *testing.T) {
+	previous := common.OptionMap
+	t.Cleanup(func() { common.OptionMap = previous })
+
+	common.OptionMap = map[string]string{}
+	assert.Equal(t, PromptBlacklistModeBlock, PromptBlacklistMode())
+
+	common.OptionMap = map[string]string{PromptBlacklistModeOptionKey: "WARN"}
+	assert.Equal(t, PromptBlacklistModeWarn, PromptBlacklistMode())
+
+	common.OptionMap = map[string]string{PromptBlacklistModeOptionKey: "unknown"}
+	assert.Equal(t, PromptBlacklistModeBlock, PromptBlacklistMode())
+
+	_, err := NormalizePromptBlacklistMode("unknown")
+	require.Error(t, err)
+}
+
 func TestExtractPromptTextRecursesAndUsesTokenMeta(t *testing.T) {
 	payload := map[string]any{
 		"contents": []any{

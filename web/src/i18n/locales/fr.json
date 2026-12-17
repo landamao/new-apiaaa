@@ -3038,7 +3038,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Projets liés",
     "footer.defaultCopyright": "Tous droits réservés.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
+    "footer.newapi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
     "For a stronger password": "Pour un mot de passe plus robuste",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Pour les canaux personnalisés avancés, ceci ne s’applique qu’aux routes /v1/responses sans conversion de protocole.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Pour les canaux ajoutés après le 10 mai 2025, pas besoin de supprimer \".\" des noms de modèles lors du déploiement",
@@ -7987,6 +7987,17 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "Alerte de prompt",
+    "When a blacklist keyword matches": "Lorsqu'un mot-clé de la liste noire correspond",
+    "Reject request (403)": "Rejeter la requête (403)",
+    "Log warning and allow request": "Journaliser un avertissement et autoriser la requête",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "« Rejeter » renvoie 403 prompt_blocked avant que la requête n'atteigne un modèle en amont. « Journaliser un avertissement » laisse la requête continuer et enregistre une entrée Alerte de prompt dans les journaux d'utilisation avec les mots-clés, l'utilisateur, le jeton et l'IP, afin que les administrateurs puissent filtrer et vérifier.",
+    "Add common sexual-content preset": "Ajouter le préréglage de contenu sexuel courant",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "Tableau JSON de mots-clés bloqués. La correspondance est normalisée Unicode et insensible à la casse ; 512 entrées maximum. Le bouton préréglage ajoute des termes sexuels chinois courants sans supprimer vos entrées existantes.",
+    "Prompt blacklist cannot exceed 512 entries": "La liste noire de prompts ne peut pas dépasser 512 entrées",
+    "Prompt blacklist must be a valid JSON string array": "La liste noire de prompts doit être un tableau JSON de chaînes valide",
+    "All preset words are already in the list": "Tous les mots du préréglage sont déjà dans la liste",
+    "Added {{count}} preset words": "{{count}} mots du préréglage ajoutés"
   }
 }

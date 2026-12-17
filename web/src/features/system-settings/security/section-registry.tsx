@@ -91,6 +91,8 @@ const SECURITY_SECTIONS = [
       <PromptSecuritySection
         defaultValues={{
           PromptBlacklist: settings.PromptBlacklist,
+          PromptBlacklistMode:
+            settings.PromptBlacklistMode === 'warn' ? 'warn' : 'block',
           SecureContentLogEnabled: settings.SecureContentLogEnabled,
           SecureContentLogRawMode: settings.SecureContentLogRawMode,
           SecureContentLogRetentionHours:

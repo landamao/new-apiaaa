@@ -3038,7 +3038,7 @@
     "footer.columns.related.links.oneApi": "1つのAPI",
     "footer.columns.related.title": "関連プロジェクト",
     "footer.defaultCopyright": "すべての権利を留保します。",
-    "footer.new\u0061pi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
+    "footer.newapi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
     "For a stronger password": "より強いパスワードにするには",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高度なカスタムチャネルでは、プロトコル変換を行わない /v1/responses ルートにのみ適用されます。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "2025 年 5 月 10 日以降に追加されたチャネルの場合、デプロイ時にモデル名から「.」を削除する必要はありません",
@@ -7987,6 +7987,17 @@
     "Zhipu V4": "Zhipu V 4",
     "Zoom": "ズーム",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "プロンプト警告",
+    "When a blacklist keyword matches": "ブラックリストのキーワードに一致した場合",
+    "Reject request (403)": "リクエストを拒否 (403)",
+    "Log warning and allow request": "警告を記録して許可",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "「拒否」は上流モデルに到達する前に 403 prompt_blocked を返します。「警告を記録」はリクエストを続行させ、一致したキーワード・ユーザー・トークン・IP を含むプロンプト警告を使用ログに記録するため、管理者はログページで種類を絞り込んで確認できます。",
+    "Add common sexual-content preset": "一般的な性的コンテンツのプリセットを追加",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "ブロックするキーワードの JSON 配列。一致は Unicode 正規化と大文字小文字を無視して行われ、最大 512 件です。プリセットボタンは既存の項目を残したまま一般的な中国語の性的コンテンツ用語を追加します。",
+    "Prompt blacklist cannot exceed 512 entries": "プロンプトブラックリストは 512 件を超えられません",
+    "Prompt blacklist must be a valid JSON string array": "プロンプトブラックリストは有効な JSON 文字列配列である必要があります",
+    "All preset words are already in the list": "プリセットの単語はすべてリストにあります",
+    "Added {{count}} preset words": "{{count}} 個のプリセット単語を追加しました"
   }
 }

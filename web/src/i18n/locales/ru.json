@@ -3038,7 +3038,7 @@
     "footer.columns.related.links.oneApi": "Один API",
     "footer.columns.related.title": "Связанные проекты",
     "footer.defaultCopyright": "Все права защищены.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Все права защищены. Разработано участниками проекта.",
+    "footer.newapi.projectAttributionSuffix": "Все права защищены. Разработано участниками проекта.",
     "For a stronger password": "Чтобы сделать пароль надёжнее",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Для расширенных пользовательских каналов это действует только для маршрутов /v1/responses без преобразования протокола.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Для каналов, добавленных после 10 мая 2025 г., не нужно удалять \".\" из имён моделей при развёртывании",
@@ -7987,6 +7987,17 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "Предупреждение промпта",
+    "When a blacklist keyword matches": "При совпадении ключевого слова из чёрного списка",
+    "Reject request (403)": "Отклонять запрос (403)",
+    "Log warning and allow request": "Записать предупреждение и пропустить запрос",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "«Отклонять» возвращает 403 prompt_blocked до того, как запрос достигнет вышестоящей модели. «Записать предупреждение» пропускает запрос и добавляет запись «Предупреждение промпта» в журнал использования с совпавшими словами, пользователем, токеном и IP, чтобы администраторы могли отфильтровать и проверить её.",
+    "Add common sexual-content preset": "Добавить предустановленный список распространённых сексуальных терминов",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "JSON-массив заблокированных ключевых слов. Сопоставление нормализуется по Unicode и не учитывает регистр; максимум 512 записей. Кнопка предустановки добавляет распространённые китайские термины сексуального содержания, не удаляя существующие записи.",
+    "Prompt blacklist cannot exceed 512 entries": "Чёрный список промптов не может превышать 512 записей",
+    "Prompt blacklist must be a valid JSON string array": "Чёрный список промптов должен быть допустимым JSON-массивом строк",
+    "All preset words are already in the list": "Все слова из предустановленного списка уже добавлены",
+    "Added {{count}} preset words": "Добавлено слов из предустановленного списка: {{count}}"
   }
 }

@@ -35,6 +35,7 @@ func GetPromptSecurityOptions(c *gin.Context) {
 	}
 	common.OptionMapRWMutex.RLock()
 	blacklist := common.OptionMap[service.PromptBlacklistOptionKey]
+	mode := common.OptionMap[service.PromptBlacklistModeOptionKey]
 	enabled := common.OptionMap[service.SecureContentLogEnabledOptionKey]
 	retention := common.OptionMap[service.SecureContentLogRetentionOptionKey]
 	maxBytes := common.OptionMap[service.SecureContentLogMaxBytesOptionKey]
@@ -42,6 +43,9 @@ func GetPromptSecurityOptions(c *gin.Context) {
 	imageRetention := common.OptionMap[service.GeneratedImageRetentionOptionKey]
 	ipOnline := common.OptionMap["IpLocationOnlineEnabled"]
 	common.OptionMapRWMutex.RUnlock()
+	if mode == "" {
+		mode = service.PromptBlacklistModeBlock
+	}
 	if enabled == "" {
 		enabled = "false"
 	}
@@ -65,6 +69,7 @@ func GetPromptSecurityOptions(c *gin.Context) {
 		"message": "",
 		"data": []*model.Option{
 			{Key: service.PromptBlacklistOptionKey, Value: blacklist},
+			{Key: service.PromptBlacklistModeOptionKey, Value: mode},
 			{Key: service.SecureContentLogEnabledOptionKey, Value: enabled},
 			{Key: service.SecureContentLogRetentionOptionKey, Value: retention},
 			{Key: service.SecureContentLogMaxBytesOptionKey, Value: maxBytes},
@@ -112,6 +117,20 @@ func UpdatePromptSecurityOption(c *gin.Context) {
 			return
 		}
 		if err := service.SetPromptBlacklist(value); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+	case service.PromptBlacklistModeOptionKey:
+		if strings.TrimSpace(value) == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"success": false, "message": "PromptBlacklistMode 必须是 block 或 warn"})
+			return
+		}
+		mode, err := service.NormalizePromptBlacklistMode(value)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"success": false, "message": err.Error()})
+			return
+		}
+		if err := model.UpdateOption(request.Key, mode); err != nil {
 			common.ApiError(c, err)
 			return
 		}

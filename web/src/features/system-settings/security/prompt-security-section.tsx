@@ -20,9 +20,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import * as z from 'zod'
 
-import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
@@ -32,6 +33,15 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -43,11 +53,13 @@ import {
 import { SettingsPageFormActions } from '../components/settings-page-context'
 import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
+import { mergePromptBlacklistPreset } from './prompt-blacklist-presets'
 
 const SECURE_CONTENT_LOG_MAX_BYTES_LIMIT = 2 * 1024 * 1024
 
 const promptSecuritySchema = z.object({
   PromptBlacklist: z.string().optional(),
+  PromptBlacklistMode: z.enum(['block', 'warn']),
   SecureContentLogEnabled: z.boolean(),
   SecureContentLogRawMode: z.boolean(),
   SecureContentLogRetentionHours: z
@@ -90,6 +102,26 @@ export function PromptSecuritySection({
     form.reset(defaultValues)
   }, [defaultValues, form])
 
+  const handleApplyPreset = () => {
+    const result = mergePromptBlacklistPreset(
+      form.getValues('PromptBlacklist') ?? ''
+    )
+    if (!result.ok) {
+      if (result.error === 'too-many') {
+        toast.error(t('Prompt blacklist cannot exceed 512 entries'))
+      } else {
+        toast.error(t('Prompt blacklist must be a valid JSON string array'))
+      }
+      return
+    }
+    if (result.added === 0) {
+      toast.info(t('All preset words are already in the list'))
+      return
+    }
+    form.setValue('PromptBlacklist', result.value, { shouldDirty: true })
+    toast.success(t('Added {{count}} preset words', { count: result.added }))
+  }
+
   const onSubmit = async (values: PromptSecurityFormValues) => {
     const updates = Object.entries(values).filter(
       ([key, value]) =>
@@ -116,10 +148,66 @@ export function PromptSecuritySection({
           <div className='space-y-4'>
             <FormField
               control={form.control}
+              name='PromptBlacklistMode'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('When a blacklist keyword matches')}</FormLabel>
+                  <FormControl>
+                    <Select
+                      items={[
+                        {
+                          value: 'block',
+                          label: t('Reject request (403)'),
+                        },
+                        {
+                          value: 'warn',
+                          label: t('Log warning and allow request'),
+                        },
+                      ]}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className='w-full max-w-md'>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent alignItemWithTrigger={false}>
+                        <SelectGroup>
+                          <SelectItem value='block'>
+                            {t('Reject request (403)')}
+                          </SelectItem>
+                          <SelectItem value='warn'>
+                            {t('Log warning and allow request')}
+                          </SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name='PromptBlacklist'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('Prompt blacklist (JSON array)')}</FormLabel>
+                  <div className='flex flex-wrap items-center justify-between gap-2'>
+                    <FormLabel>{t('Prompt blacklist (JSON array)')}</FormLabel>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      onClick={handleApplyPreset}
+                    >
+                      {t('Add common sexual-content preset')}
+                    </Button>
+                  </div>
                   <FormControl>
                     <Textarea
                       rows={8}
@@ -130,7 +218,7 @@ export function PromptSecuritySection({
                   </FormControl>
                   <FormDescription>
                     {t(
-                      'JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive. At most 512 entries; hit requests are rejected with 403 prompt_blocked and never reach upstream models.'
+                      'JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.'
                     )}
                   </FormDescription>
                   <FormMessage />

@@ -414,7 +414,7 @@ export function useCommonLogsColumns(
             } = useUsageLogsContext()
             const log = row.original
 
-            if (!isDisplayableLogType(log.type)) return null
+            if (!isDisplayableLogType(log.type) || !log.channel) return null
 
             const other = parseLogOther(log.other)
             const affinity = other?.admin_info?.channel_affinity

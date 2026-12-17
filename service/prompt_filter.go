@@ -22,6 +22,9 @@ import (
 
 const (
 	PromptBlacklistOptionKey           = "PromptBlacklist"
+	PromptBlacklistModeOptionKey       = "PromptBlacklistMode"
+	PromptBlacklistModeBlock           = "block"
+	PromptBlacklistModeWarn            = "warn"
 	SecureContentLogEnabledOptionKey   = "SecureContentLogEnabled"
 	SecureContentLogRetentionOptionKey = "SecureContentLogRetentionHours"
 	SecureContentLogMaxBytesOptionKey  = "SecureContentLogMaxBytes"
@@ -138,6 +141,34 @@ func SetPromptBlacklist(raw string) error {
 
 func PromptBlacklistEnabled() bool {
 	return len(PromptBlacklist()) > 0
+}
+
+// PromptBlacklistMode reports how a blacklist hit is handled: block rejects
+// the request with 403, warn lets it through and records a warning log. Older
+// installs without the option keep the blocking behavior.
+func PromptBlacklistMode() string {
+	common.OptionMapRWMutex.RLock()
+	raw := common.OptionMap[PromptBlacklistModeOptionKey]
+	common.OptionMapRWMutex.RUnlock()
+	mode, err := NormalizePromptBlacklistMode(raw)
+	if err != nil {
+		return PromptBlacklistModeBlock
+	}
+	return mode
+}
+
+// NormalizePromptBlacklistMode validates the stored mode. An empty value is
+// accepted as the historical default so option loading never fails.
+func NormalizePromptBlacklistMode(raw string) (string, error) {
+	mode := strings.ToLower(strings.TrimSpace(raw))
+	switch mode {
+	case "", PromptBlacklistModeBlock:
+		return PromptBlacklistModeBlock, nil
+	case PromptBlacklistModeWarn:
+		return PromptBlacklistModeWarn, nil
+	default:
+		return "", fmt.Errorf("PromptBlacklistMode must be %q or %q", PromptBlacklistModeBlock, PromptBlacklistModeWarn)
+	}
 }
 
 func PromptBlacklistContains(text string) (bool, []string) {
