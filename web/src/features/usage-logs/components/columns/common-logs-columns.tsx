@@ -725,7 +725,7 @@ export function useCommonLogsColumns(
                   {`${t('internal')} ${adminInfo.forwarded_for}`}
                 </span>
               )}
-              {forwardedClient && forwardedClient !== ip && (
+              {forwardedClient && (
                 <span
                   className='text-foreground/80 max-w-[160px] truncate font-mono text-[11px] font-medium'
                   title={`${t('Relay user IP')}: ${forwardedClient}`}
