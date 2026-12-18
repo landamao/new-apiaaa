@@ -35,6 +35,8 @@ func logFilterFromQuery(c *gin.Context, admin bool) model.LogFilter {
 	if admin {
 		filter.Username = c.Query("username")
 		filter.Channel, _ = strconv.Atoi(c.Query("channel"))
+		filter.Ip = c.Query("ip")
+		filter.Client = c.Query("client")
 	}
 	return filter
 }

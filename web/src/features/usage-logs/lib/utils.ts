@@ -206,6 +206,10 @@ export function buildApiParams(config: {
     ...(searchParams.upstreamRequestId
       ? { upstream_request_id: String(searchParams.upstreamRequestId) }
       : {}),
+    ...(isAdmin && searchParams.ip ? { ip: String(searchParams.ip) } : {}),
+    ...(isAdmin && searchParams.client
+      ? { client: String(searchParams.client) }
+      : {}),
     ...buildTimeRangeParams(searchParams, false),
   }
 
