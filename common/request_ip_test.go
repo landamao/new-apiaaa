@@ -174,3 +174,28 @@ func TestFirstPublicForwardedIP(t *testing.T) {
 	assert.Equal(t, "198.51.100.7", FirstPublicForwardedIP("203.0.113.10, 198.51.100.7", "203.0.113.10"))
 	assert.Equal(t, "", FirstPublicForwardedIP("203.0.113.10", "203.0.113.10"))
 }
+
+// A client that sends its own private hop must not hide the public address a
+// proxy appended after it.
+func TestRequestClientIPSkipsClientSentPrivateHop(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	require.NoError(t, router.SetTrustedProxies([]string{"0.0.0.0/0", "::/0"}))
+	var recorded string
+	router.GET("/ip", func(c *gin.Context) {
+		recorded = RequestClientIP(c)
+		c.Status(http.StatusOK)
+	})
+
+	request := httptest.NewRequest(http.MethodGet, "/ip", nil)
+	request.RemoteAddr = "203.0.113.10:4000"
+	request.Header.Set("X-Forwarded-For", "10.0.1.2, 198.51.100.7")
+	router.ServeHTTP(httptest.NewRecorder(), request)
+	assert.Equal(t, "198.51.100.7", recorded)
+
+	request = httptest.NewRequest(http.MethodGet, "/ip", nil)
+	request.RemoteAddr = "203.0.113.10:4000"
+	request.Header.Set("X-Forwarded-For", "198.51.100.7, 10.0.0.6")
+	router.ServeHTTP(httptest.NewRecorder(), request)
+	assert.Equal(t, "198.51.100.7", recorded, "a public client address is kept as is")
+}

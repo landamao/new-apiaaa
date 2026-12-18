@@ -77,6 +77,30 @@ func CollectRequestIPs(c *gin.Context) []RequestIPInfo {
 	return result
 }
 
+// RequestClientIP returns the address to store for a request. c.ClientIP()
+// already resolves the forwarding chain, but when the chain starts with a
+// private hop the client sent itself, the leftmost entry names that hop instead
+// of the real address. In that case the first public address in the chain is
+// used; a request with no public address keeps the resolved one.
+func RequestClientIP(c *gin.Context) string {
+	if c == nil || c.Request == nil {
+		return ""
+	}
+	resolved := NormalizeRequestIP(c.ClientIP())
+	if IsPublicIp(resolved) {
+		return resolved
+	}
+	if ip := FirstPublicForwardedIP(c.Request.Header.Get("X-Forwarded-For")); ip != "" {
+		return ip
+	}
+	for _, header := range []string{"X-Real-IP", "CF-Connecting-IP", "True-Client-IP", "X-Client-IP"} {
+		if ip := NormalizeRequestIP(c.Request.Header.Get(header)); IsPublicIp(ip) {
+			return ip
+		}
+	}
+	return resolved
+}
+
 // CollectExtraRequestIPs returns the IPs other than the one the log already
 // records. It returns nil when every source resolves to the same address, so a
 // plain direct request adds nothing to the log.

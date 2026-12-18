@@ -398,7 +398,7 @@ func RecordErrorLog(c *gin.Context, userId int, channelId int, modelName string,
 	upstreamRequestId := c.GetString(common.UpstreamRequestIdKey)
 	// 所有请求都记录来源 IP，供管理员在使用日志中查看。日志只存一个 IP，
 	// 代理链上的其它地址放进 admin_info，普通用户看不到。
-	clientIP := c.ClientIP()
+	clientIP := common.RequestClientIP(c)
 	recordRequestIpAddrs(c, other)
 	otherStr := other.JSONString()
 	log := &Log{
@@ -459,7 +459,7 @@ func RecordPromptWarningLog(c *gin.Context, userId int, tokenId int, tokenName s
 		ModelName:         modelName,
 		TokenId:           tokenId,
 		Group:             group,
-		Ip:                c.ClientIP(),
+		Ip:                common.RequestClientIP(c),
 		RequestId:         c.GetString(common.RequestIdKey),
 		UpstreamRequestId: c.GetString(common.UpstreamRequestIdKey),
 		Other:             other.JSONString(),
@@ -500,7 +500,7 @@ func RecordConsumeLog(c *gin.Context, userId int, params RecordConsumeLogParams)
 	content := other.setContent(params.Content)
 	// 所有请求都记录来源 IP，供管理员在使用日志中查看。日志只存一个 IP，
 	// 代理链上的其它地址放进 admin_info，普通用户看不到。
-	clientIP := c.ClientIP()
+	clientIP := common.RequestClientIP(c)
 	recordRequestIpAddrs(c, other)
 	otherStr := other.JSONString()
 	log := &Log{
