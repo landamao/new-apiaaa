@@ -70,6 +70,22 @@ func geminiRelayHandler(c *gin.Context, info *relaycommon.RelayInfo) *types.NewA
 	return err
 }
 
+// checkPromptBlacklist checks the request text against the configured prompt
+// blacklist. A hit is rejected with 403 in block mode; in warn mode it is
+// recorded as a prompt warning log and the request continues.
+func checkPromptBlacklist(c *gin.Context, relayInfo *relaycommon.RelayInfo, requestText string) *types.NewAPIError {
+	blocked, words := service.PromptBlacklistContains(requestText)
+	if !blocked {
+		return nil
+	}
+	logger.LogWarn(c, common.LogText("prompt blacklist matched: %s", strings.Join(words, ", ")))
+	if service.PromptBlacklistMode() == service.PromptBlacklistModeWarn {
+		model.RecordPromptWarningLog(c, relayInfo.UserId, relayInfo.TokenId, c.GetString("token_name"), relayInfo.OriginModelName, c.GetString("group"), words)
+		return nil
+	}
+	return types.NewErrorWithStatusCode(errors.New("prompt rejected"), types.ErrorCodePromptBlocked, http.StatusForbidden, types.ErrOptionWithSkipRetry())
+}
+
 func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 
 	requestId := c.GetString(common.RequestIdKey)
@@ -195,9 +211,7 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 			secureCapture.requestText = requestText
 		}
 		if needPromptBlacklist {
-			if blocked, words := service.PromptBlacklistContains(requestText); blocked {
-				logger.LogWarn(c, common.LogText("prompt blacklist matched: %s", strings.Join(words, ", ")))
-				newAPIError = types.NewErrorWithStatusCode(errors.New("prompt rejected"), types.ErrorCode("prompt_blocked"), http.StatusForbidden, types.ErrOptionWithSkipRetry())
+			if newAPIError = checkPromptBlacklist(c, relayInfo, requestText); newAPIError != nil {
 				return
 			}
 		}

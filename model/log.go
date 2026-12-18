@@ -171,6 +171,9 @@ const (
 	LogTypeError   = 5
 	LogTypeRefund  = 6
 	LogTypeLogin   = 7
+	// LogTypePromptWarning records a prompt blacklist hit allowed through in
+	// warn-only mode for later administrator review.
+	LogTypePromptWarning = 8
 )
 
 func ensureLogRequestId(log *Log) {
@@ -421,6 +424,47 @@ func RecordErrorLog(c *gin.Context, userId int, channelId int, modelName string,
 	}
 	err := createLog(log)
 	if err != nil {
+		logger.LogError(c, common.LogText("failed to record log: %s", err.Error()))
+	}
+}
+
+// promptWarningContent joins matched blacklist words for a warning log entry.
+// Only the first words are kept so a request that hits hundreds of entries
+// still leaves a compact row.
+func promptWarningContent(words []string) string {
+	const limit = 32
+	if len(words) > limit {
+		return "Prompt blacklist matched: " + strings.Join(words[:limit], ", ") + " ..."
+	}
+	return "Prompt blacklist matched: " + strings.Join(words, ", ")
+}
+
+// RecordPromptWarningLog records a blacklist hit that was allowed through in
+// warn-only mode. It keeps the caller identity (user, token, IP, model and
+// request id) so an administrator can filter prompt warnings in the log page
+// and review who sent the request.
+func RecordPromptWarningLog(c *gin.Context, userId int, tokenId int, tokenName string, modelName string, group string, matchedWords []string) {
+	other := NewLogOther()
+	if c.Request != nil && c.Request.URL != nil {
+		other.SetPublic("request_path", c.Request.URL.Path)
+	}
+	recordRequestIpAddrs(c, other)
+	log := &Log{
+		UserId:            userId,
+		Username:          c.GetString("username"),
+		CreatedAt:         common.GetTimestamp(),
+		Type:              LogTypePromptWarning,
+		Content:           promptWarningContent(matchedWords),
+		TokenName:         tokenName,
+		ModelName:         modelName,
+		TokenId:           tokenId,
+		Group:             group,
+		Ip:                c.ClientIP(),
+		RequestId:         c.GetString(common.RequestIdKey),
+		UpstreamRequestId: c.GetString(common.UpstreamRequestIdKey),
+		Other:             other.JSONString(),
+	}
+	if err := createLog(log); err != nil {
 		logger.LogError(c, common.LogText("failed to record log: %s", err.Error()))
 	}
 }

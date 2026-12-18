@@ -3038,7 +3038,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Các Dự Án Liên Quan",
     "footer.defaultCopyright": "Bản quyền được bảo lưu.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
+    "footer.newapi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
     "For a stronger password": "Để mật khẩu mạnh hơn",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Với kênh tùy chỉnh nâng cao, thiết lập này chỉ áp dụng cho các route /v1/responses không chuyển đổi giao thức.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Đối với các kênh được thêm sau ngày 10 tháng 5 năm 2025, không cần loại bỏ \".\" khỏi tên mô hình trong quá trình triển khai",
@@ -7987,6 +7987,17 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "Cảnh báo prompt",
+    "When a blacklist keyword matches": "Khi khớp từ khóa trong danh sách đen",
+    "Reject request (403)": "Từ chối yêu cầu (403)",
+    "Log warning and allow request": "Ghi cảnh báo và cho phép yêu cầu",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "«Từ chối» trả về 403 prompt_blocked trước khi yêu cầu đến mô hình thượng nguồn. «Ghi cảnh báo» cho phép yêu cầu tiếp tục và ghi một mục Cảnh báo prompt vào nhật ký sử dụng kèm từ khóa khớp, người dùng, token và IP để quản trị viên có thể lọc và xem xét.",
+    "Add common sexual-content preset": "Thêm danh sách từ khóa nội dung khiêu dâm phổ biến",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "Mảng JSON gồm các từ khóa bị chặn. Việc khớp được chuẩn hóa Unicode và không phân biệt chữ hoa chữ thường; tối đa 512 mục. Nút mẫu sẽ thêm các thuật ngữ nội dung khiêu dâm tiếng Trung phổ biến mà không xóa các mục hiện có.",
+    "Prompt blacklist cannot exceed 512 entries": "Danh sách đen prompt không được vượt quá 512 mục",
+    "Prompt blacklist must be a valid JSON string array": "Danh sách đen prompt phải là mảng chuỗi JSON hợp lệ",
+    "All preset words are already in the list": "Tất cả từ khóa mẫu đã có trong danh sách",
+    "Added {{count}} preset words": "Đã thêm {{count}} từ khóa mẫu"
   }
 }

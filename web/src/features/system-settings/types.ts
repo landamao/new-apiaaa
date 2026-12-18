@@ -416,6 +416,7 @@ export type SecuritySettings = {
   'fetch_setting.apply_ip_filter_for_domain': boolean
   'token_setting.max_user_tokens': number
   PromptBlacklist: string
+  PromptBlacklistMode: 'block' | 'warn'
   SecureContentLogEnabled: boolean
   SecureContentLogRawMode: boolean
   SecureContentLogRetentionHours: number

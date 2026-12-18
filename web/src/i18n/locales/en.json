@@ -3048,7 +3048,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Related Projects",
     "footer.defaultCopyright": "All rights reserved.",
-    "footer.new\u0061pi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
+    "footer.newapi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
     "For a stronger password": "For a stronger password",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment",
@@ -8011,6 +8011,17 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "Prompt Warning",
+    "When a blacklist keyword matches": "When a blacklist keyword matches",
+    "Reject request (403)": "Reject request (403)",
+    "Log warning and allow request": "Log warning and allow request",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.",
+    "Add common sexual-content preset": "Add common sexual-content preset",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.",
+    "Prompt blacklist cannot exceed 512 entries": "Prompt blacklist cannot exceed 512 entries",
+    "Prompt blacklist must be a valid JSON string array": "Prompt blacklist must be a valid JSON string array",
+    "All preset words are already in the list": "All preset words are already in the list",
+    "Added {{count}} preset words": "Added {{count}} preset words"
   }
 }

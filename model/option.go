@@ -186,6 +186,7 @@ func InitOptionMap() {
 	common.OptionMap["SelfUseModeEnabled"] = strconv.FormatBool(operation_setting.SelfUseModeEnabled)
 	common.OptionMap["ModelRequestRateLimitEnabled"] = strconv.FormatBool(setting.ModelRequestRateLimitEnabled)
 	common.OptionMap["PromptBlacklist"] = "[]"
+	common.OptionMap["PromptBlacklistMode"] = "block"
 	common.OptionMap["SecureContentLogEnabled"] = "true"
 	common.OptionMap["SecureContentLogRetentionHours"] = "72"
 	common.OptionMap["SecureContentLogMaxBytes"] = strconv.Itoa(MaxPromptContentLogBytes)
@@ -331,6 +332,13 @@ func validateOptionValue(key string, value string) error {
 		}
 		if len(words) > 512 {
 			return fmt.Errorf("PromptBlacklist contains too many entries")
+		}
+		return nil
+	}
+	if key == "PromptBlacklistMode" {
+		mode := strings.ToLower(strings.TrimSpace(value))
+		if mode != "block" && mode != "warn" {
+			return fmt.Errorf("PromptBlacklistMode must be block or warn")
 		}
 		return nil
 	}

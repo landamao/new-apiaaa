@@ -3038,7 +3038,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相關項目",
     "footer.defaultCopyright": "版權所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
+    "footer.newapi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
     "For a stronger password": "讓密碼更強",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "進階自訂渠道僅對 /v1/responses 且不做協定轉換的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "對於 2025 年 5 月 10 日之後新增的渠道，在部署時無需從模型名稱中移除 \".\"",
@@ -7987,6 +7987,17 @@
     "Zhipu V4": "智譜 V4",
     "Zoom": "縮放",
     "性能和安全由Xiaolan提供": "性能和安全由Xiaolan提供",
-    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan"
+    "此页面由xiaolan提供安全支持 Powered By Xiaolan": "此页面由xiaolan提供安全支持 Powered By Xiaolan",
+    "Prompt Warning": "提示詞告警",
+    "When a blacklist keyword matches": "命中黑名單關鍵詞時",
+    "Reject request (403)": "直接拒絕請求（403）",
+    "Log warning and allow request": "記錄告警並放行請求",
+    "Reject returns 403 prompt_blocked before the request reaches an upstream model. Log warning lets the request continue and writes a Prompt Warning entry to the usage logs with the matched keywords, user, token, and IP so administrators can filter and review it.": "「直接拒絕」會在請求到達上游模型前回傳 403 prompt_blocked。「記錄告警」會放行請求，並在使用日誌中寫入一筆「提示詞告警」記錄，包含命中的關鍵詞、使用者、權杖與 IP，管理員可在日誌頁按類型篩選後人工審查。",
+    "Add common sexual-content preset": "一鍵追加常見色情詞預設",
+    "JSON array of blocked keywords. Matching is Unicode-normalized and case-insensitive; at most 512 entries. The preset button appends common Chinese sexual-content terms without removing your existing entries.": "被封禁關鍵詞的 JSON 陣列。匹配時做 Unicode 規範化並忽略大小寫；最多 512 項。預設按鈕會追加常見中文色情詞彙，不會刪除已有條目。",
+    "Prompt blacklist cannot exceed 512 entries": "提示詞黑名單最多只能有 512 項",
+    "Prompt blacklist must be a valid JSON string array": "提示詞黑名單必須是有效的 JSON 字串陣列",
+    "All preset words are already in the list": "預設詞已全部在列表中",
+    "Added {{count}} preset words": "已新增 {{count}} 個預設詞"
   }
 }
