@@ -7998,6 +7998,14 @@
     "Prompt blacklist cannot exceed 512 entries": "プロンプトブラックリストは 512 件を超えられません",
     "Prompt blacklist must be a valid JSON string array": "プロンプトブラックリストは有効な JSON 文字列配列である必要があります",
     "All preset words are already in the list": "プリセットの単語はすべてリストにあります",
-    "Added {{count}} preset words": "{{count}} 個のプリセット単語を追加しました"
+    "Added {{count}} preset words": "{{count}} 個のプリセット単語を追加しました",
+    "Exclude from content capture": "コンテンツ取得から除外",
+    "When enabled, requests made with this API key are not stored in captured content logs or generated image records.": "有効にすると、この API キーで行われたリクエストは取得コンテンツログや生成画像記録に保存されません。",
+    "Clear captured content": "取得済みコンテンツを削除",
+    "Confirm clearing captured content": "取得済みコンテンツの削除確認",
+    "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.": "取得済みのすべてのリクエスト/レスポンス内容と生のトレーニングサンプルを完全に削除します。この操作は元に戻せません。",
+    "Cleared {{count}} captured entries": "{{count}} 件の取得済みエントリを削除しました",
+    "No captured content to clear": "削除する取得済みコンテンツはありません",
+    "Failed to clear captured content": "取得済みコンテンツの削除に失敗しました"
   }
 }

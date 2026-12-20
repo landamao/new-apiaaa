@@ -32,9 +32,11 @@ type Token struct {
 	AutoGroups         string         `json:"-" gorm:"type:text"`
 	DeletedAt          gorm.DeletedAt `gorm:"index"`
 	// 允许用此令牌查询所属用户的额度；新建令牌默认开启，已有令牌升级后保持关闭
-	AllowUserQuotaQuery bool   `json:"allow_user_quota_query"`
-	CacheExpiresAt      int64  `json:"-" gorm:"-"`
-	CacheMAC            string `json:"-" gorm:"-"`
+	AllowUserQuotaQuery bool `json:"allow_user_quota_query"`
+	// 开启后使用该令牌的请求不写入安全内容日志，也不保存生图记录
+	NoContentCapture bool   `json:"no_content_capture"`
+	CacheExpiresAt   int64  `json:"-" gorm:"-"`
+	CacheMAC         string `json:"-" gorm:"-"`
 }
 
 func (token *Token) GetAutoGroups() ([]string, error) {
@@ -319,7 +321,7 @@ func (token *Token) Update() (err error) {
 	}
 	return DB.Model(token).Select("name", "status", "channel_id", "expired_time", "remain_quota", "unlimited_quota",
 		"model_limits_enabled", "model_limits", "allow_ips", "group", "cross_group_retry", "auto_groups",
-		"allow_user_quota_query").Updates(token).Error
+		"allow_user_quota_query", "no_content_capture").Updates(token).Error
 }
 
 func (token *Token) SelectUpdate() (err error) {

@@ -503,6 +503,38 @@ func StreamRawPromptContentPairs(
 	return nil
 }
 
+// DeleteAllPromptContentLogs removes every stored prompt content log row and
+// returns how many rows were removed. It backs the administrator's "clear
+// captured content" action and leaves other log tables untouched.
+func DeleteAllPromptContentLogs(ctx context.Context) (int64, error) {
+	if LOG_DB == nil {
+		return 0, errors.New("log database is unavailable")
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+
+	if common.UsingLogDatabase(common.DatabaseTypeClickHouse) {
+		var total int64
+		if err := LOG_DB.WithContext(ctx).Model(&PromptContentLog{}).Count(&total).Error; err != nil {
+			return 0, err
+		}
+		if total == 0 {
+			return 0, nil
+		}
+		if err := LOG_DB.WithContext(ctx).Exec("TRUNCATE TABLE prompt_content_logs").Error; err != nil {
+			return 0, err
+		}
+		return total, nil
+	}
+
+	result := LOG_DB.WithContext(ctx).Where("1 = 1").Delete(&PromptContentLog{})
+	return result.RowsAffected, result.Error
+}
+
 // DeleteExpiredPromptContentLogs deletes at most batch rows and returns the
 // number removed. Callers can invoke it periodically from the existing task
 // scheduler; no independent goroutine is started by this module.

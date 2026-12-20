@@ -7998,6 +7998,14 @@
     "Prompt blacklist cannot exceed 512 entries": "La liste noire de prompts ne peut pas dépasser 512 entrées",
     "Prompt blacklist must be a valid JSON string array": "La liste noire de prompts doit être un tableau JSON de chaînes valide",
     "All preset words are already in the list": "Tous les mots du préréglage sont déjà dans la liste",
-    "Added {{count}} preset words": "{{count}} mots du préréglage ajoutés"
+    "Added {{count}} preset words": "{{count}} mots du préréglage ajoutés",
+    "Exclude from content capture": "Exclure de la capture de contenu",
+    "When enabled, requests made with this API key are not stored in captured content logs or generated image records.": "Lorsque cette option est activée, les requêtes effectuées avec cette clé API ne sont pas enregistrées dans les journaux de contenu capturé ni dans les enregistrements d'images générées.",
+    "Clear captured content": "Effacer le contenu capturé",
+    "Confirm clearing captured content": "Confirmer l'effacement du contenu capturé",
+    "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.": "Cela supprime définitivement toutes les entrées de requête/réponse capturées et tous les échantillons d’entraînement bruts. Cette action est irréversible.",
+    "Cleared {{count}} captured entries": "{{count}} entrées capturées effacées",
+    "No captured content to clear": "Aucun contenu capturé à effacer",
+    "Failed to clear captured content": "Échec de l'effacement du contenu capturé"
   }
 }

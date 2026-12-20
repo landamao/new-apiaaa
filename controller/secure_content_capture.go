@@ -88,7 +88,7 @@ func captureBufferSize(rawMode bool) int {
 // beginSecureContentCapture 在 relay 入口包装 c.Writer。仅在安全内容日志开启
 // 且非 WebSocket 实时协议时生效；返回 nil 表示本次请求不做捕获。
 func beginSecureContentCapture(c *gin.Context, relayFormat types.RelayFormat) *secureContentCapture {
-	if relayFormat == types.RelayFormatOpenAIRealtime {
+	if relayFormat == types.RelayFormatOpenAIRealtime || c.GetBool("token_no_content_capture") {
 		return nil
 	}
 	captureContent := service.SecureContentLogEnabled()

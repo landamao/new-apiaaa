@@ -305,6 +305,7 @@ describe('API key expiry across editing sessions', () => {
         allow_ips: '',
         channel_id: 0,
         allow_user_quota_query: true,
+        no_content_capture: false,
       }
       const second = { ...first, id: 2, name: 'non-expiring', expired_time: -1 }
       let resolveDetail!: (value: { data: unknown }) => void
@@ -423,5 +424,26 @@ describe('API keys mutate drawer user quota query switch', () => {
     fireEvent.click(findButton('Save changes', true))
     await waitFor(() => expect(createdPayloads).toHaveLength(1))
     expect(createdPayloads[0]?.allow_user_quota_query).toBe(false)
+  })
+})
+
+describe('API keys mutate drawer content capture switch', () => {
+  test('sends true for a new key after the switch, which starts off, is turned on', async () => {
+    const createdPayloads: Array<Record<string, unknown>> = []
+    installApiFixtures(createdPayloads)
+    await renderCreateDrawer()
+
+    fireEvent.click(findButton('Advanced Settings', true))
+    const captureSwitch = await screen.findByRole('switch', {
+      name: 'Exclude from content capture',
+    })
+    expect(captureSwitch).not.toBeChecked()
+    fireEvent.click(captureSwitch)
+    expect(captureSwitch).toBeChecked()
+
+    changeInput(getControlByLabel('Name'), 'private-key')
+    fireEvent.click(findButton('Save changes', true))
+    await waitFor(() => expect(createdPayloads).toHaveLength(1))
+    expect(createdPayloads[0]?.no_content_capture).toBe(true)
   })
 })

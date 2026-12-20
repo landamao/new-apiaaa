@@ -48,6 +48,7 @@ export const apiKeySchema = z.object({
   allow_ips: z.string().nullish().default(''),
   channel_id: z.number().nullish().default(0),
   allow_user_quota_query: z.boolean().optional().default(false),
+  no_content_capture: z.boolean().optional().default(false),
 })
 
 export type ApiKey = z.infer<typeof apiKeySchema>
@@ -95,6 +96,7 @@ export interface ApiKeyFormData {
   allow_ips: string
   channel_id: number
   allow_user_quota_query: boolean
+  no_content_capture: boolean
   group: string
   auto_groups: string[]
   cross_group_retry: boolean

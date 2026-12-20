@@ -641,6 +641,56 @@ func TestTokenAllowUserQuotaQueryOnCreateAndUpdate(t *testing.T) {
 	}
 }
 
+func TestTokenNoContentCaptureOnCreateAndUpdate(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		target string
+		stored *bool // nil creates the token through the API
+		field  any   // nil omits no_content_capture from the request
+		want   bool
+	}{
+		{name: "create without the field keeps capture on", target: "/api/token/"},
+		{name: "create with true turns capture off", target: "/api/token/", field: true, want: true},
+		{name: "update without the field keeps it off", target: "/api/token/", stored: common.GetPointer(true), want: true},
+		{name: "update with false turns capture back on", target: "/api/token/", stored: common.GetPointer(true), field: false},
+		{name: "status update leaves it alone", target: "/api/token/?status_only=true", stored: common.GetPointer(true), field: false, want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db := setupTokenControllerTestDB(t)
+			body := map[string]any{"name": "no-capture", "expired_time": -1, "unlimited_quota": true, "status": common.TokenStatusEnabled}
+			if tc.field != nil {
+				body["no_content_capture"] = tc.field
+			}
+			var recorder *httptest.ResponseRecorder
+			if tc.stored == nil {
+				var ctx *gin.Context
+				ctx, recorder = newAuthenticatedContext(t, http.MethodPost, tc.target, body, 1)
+				AddToken(ctx)
+			} else {
+				token := seedToken(t, db, 1, "no-capture", "no-capture-key")
+				require.NoError(t, db.Model(token).Update("no_content_capture", *tc.stored).Error)
+				body["id"] = token.Id
+				var ctx *gin.Context
+				ctx, recorder = newAuthenticatedContext(t, http.MethodPut, tc.target, body, 1)
+				UpdateToken(ctx)
+			}
+			response := decodeAPIResponse(t, recorder)
+			require.True(t, response.Success, response.Message)
+
+			var saved model.Token
+			require.NoError(t, db.Where("name = ?", "no-capture").First(&saved).Error)
+			assert.Equal(t, tc.want, saved.NoContentCapture)
+			if tc.stored != nil {
+				var returned struct {
+					NoContentCapture bool `json:"no_content_capture"`
+				}
+				require.NoError(t, common.Unmarshal(response.Data, &returned))
+				assert.Equal(t, tc.want, returned.NoContentCapture)
+			}
+		})
+	}
+}
+
 func TestGetTokenUsageFollowsTheUserQuotaSwitchAndIPWhitelist(t *testing.T) {
 	for _, tc := range []struct {
 		name          string

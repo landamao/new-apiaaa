@@ -97,6 +97,56 @@ func TestListTrainingSamplesEndpoint(t *testing.T) {
 	}
 }
 
+func TestClearPromptContentLogsRequiresAdminAndRemovesAllRows(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
+	require.NoError(t, err)
+	sqlDB, err := db.DB()
+	require.NoError(t, err)
+	sqlDB.SetMaxOpenConns(1)
+	previousLogDB := model.LOG_DB
+	model.LOG_DB = db
+	t.Cleanup(func() {
+		model.LOG_DB = previousLogDB
+		require.NoError(t, sqlDB.Close())
+	})
+	require.NoError(t, db.AutoMigrate(&model.PromptContentLog{}))
+	now := time.Now().Unix()
+	for i := range 2 {
+		require.NoError(t, db.Create(&model.PromptContentLog{
+			CreatedAt: now - int64(i), ExpiresAt: now + 3600,
+			RequestID: "clear-" + strconv.Itoa(i),
+			Direction: model.PromptContentDirectionRequest, Raw: true, Content: "body",
+		}).Error)
+	}
+
+	recorder := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(recorder)
+	c.Request = httptest.NewRequest(http.MethodDelete, "/api/prompt-security/content", nil)
+	c.Set("role", common.RoleCommonUser)
+	ClearPromptContentLogs(c)
+	assert.Equal(t, http.StatusForbidden, recorder.Code)
+
+	recorder = httptest.NewRecorder()
+	c, _ = gin.CreateTestContext(recorder)
+	c.Request = httptest.NewRequest(http.MethodDelete, "/api/prompt-security/content", nil)
+	c.Set("role", common.RoleAdminUser)
+	ClearPromptContentLogs(c)
+	assert.Equal(t, http.StatusOK, recorder.Code)
+	var result struct {
+		Success bool `json:"success"`
+		Data    struct {
+			Deleted int64 `json:"deleted"`
+		} `json:"data"`
+	}
+	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &result))
+	assert.True(t, result.Success)
+	assert.EqualValues(t, 2, result.Data.Deleted)
+	var remaining int64
+	require.NoError(t, db.Model(&model.PromptContentLog{}).Count(&remaining).Error)
+	assert.Zero(t, remaining)
+}
+
 func TestZZBuildOpenAITrainingSample(t *testing.T) {
 	pair := model.PromptContentPair{
 		RequestID:   "test-1",

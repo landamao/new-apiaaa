@@ -16,12 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { LoadingState } from '@/components/loading-state'
@@ -41,7 +42,11 @@ import { ROLE } from '@/lib/roles'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { exportTrainingData, getTrainingSamples } from '../../api'
+import {
+  clearPromptContentLogs,
+  exportTrainingData,
+  getTrainingSamples,
+} from '../../api'
 import type { TrainingSampleFilters } from '../../types'
 import { CompactDateTimeRangePicker } from '../compact-date-time-range-picker'
 import { TrainingSampleDialog } from './training-sample-dialog'
@@ -54,6 +59,7 @@ export function TrainingDataView() {
 
 function TrainingDataBrowser(props: { isRoot: boolean }) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [model, setModel] = useState('')
   const [userId, setUserId] = useState('')
@@ -62,6 +68,8 @@ function TrainingDataBrowser(props: { isRoot: boolean }) {
   const [filters, setFilters] = useState<TrainingSampleFilters>({})
   const [selected, setSelected] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const pageSize = 20
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -120,6 +128,25 @@ function TrainingDataBrowser(props: { isRoot: boolean }) {
     }
   }
 
+  const handleClearCapturedContent = async () => {
+    if (clearing) return
+    setClearing(true)
+    try {
+      const deleted = await clearPromptContentLogs()
+      setConfirmClearOpen(false)
+      toast.success(
+        deleted > 0
+          ? t('Cleared {{count}} captured entries', { count: deleted })
+          : t('No captured content to clear')
+      )
+      await queryClient.invalidateQueries({ queryKey: ['training-samples'] })
+    } catch (error) {
+      handleServerError(error, t('Failed to clear captured content'))
+    } finally {
+      setClearing(false)
+    }
+  }
+
   return (
     <div className='min-w-0 space-y-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -155,6 +182,16 @@ function TrainingDataBrowser(props: { isRoot: boolean }) {
               onClick={() => abortRef.current?.abort()}
             >
               {t('Cancel')}
+            </Button>
+          )}
+          {props.isRoot && (
+            <Button
+              variant='destructive'
+              size='sm'
+              disabled={clearing || exporting}
+              onClick={() => setConfirmClearOpen(true)}
+            >
+              {t('Clear captured content')}
             </Button>
           )}
         </div>
@@ -349,6 +386,22 @@ function TrainingDataBrowser(props: { isRoot: boolean }) {
           </Button>
         </div>
       </div>
+      {props.isRoot && (
+        <ConfirmDialog
+          open={confirmClearOpen}
+          onOpenChange={(open) => {
+            if (!clearing) setConfirmClearOpen(open)
+          }}
+          title={t('Confirm clearing captured content')}
+          desc={t(
+            'This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.'
+          )}
+          confirmText={t('Clear captured content')}
+          isLoading={clearing}
+          handleConfirm={() => void handleClearCapturedContent()}
+          destructive
+        />
+      )}
       {selected && (
         <TrainingSampleDialog
           requestId={selected}

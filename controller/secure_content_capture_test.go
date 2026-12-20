@@ -79,6 +79,18 @@ func TestBeginSecureContentCaptureRespectsFormatAndOption(t *testing.T) {
 	assert.Nil(t, beginSecureContentCapture(c3, types.RelayFormatOpenAI))
 }
 
+func TestBeginSecureContentCaptureSkipsTokenWithNoContentCapture(t *testing.T) {
+	setupSecureCaptureTest(t)
+	c, _ := gin.CreateTestContext(httptest.NewRecorder())
+	c.Set("token_no_content_capture", true)
+	assert.Nil(t, beginSecureContentCapture(c, types.RelayFormatOpenAI))
+	assert.Nil(t, beginSecureContentCapture(c, types.RelayFormatOpenAIImage))
+
+	c2, _ := gin.CreateTestContext(httptest.NewRecorder())
+	c2.Set("token_no_content_capture", false)
+	assert.NotNil(t, beginSecureContentCapture(c2, types.RelayFormatOpenAI))
+}
+
 func TestFinishSecureContentCaptureRecordsBothDirections(t *testing.T) {
 	setupSecureCaptureTest(t)
 	recorder := httptest.NewRecorder()

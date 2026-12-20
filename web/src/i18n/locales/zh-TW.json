@@ -7998,6 +7998,14 @@
     "Prompt blacklist cannot exceed 512 entries": "提示詞黑名單最多只能有 512 項",
     "Prompt blacklist must be a valid JSON string array": "提示詞黑名單必須是有效的 JSON 字串陣列",
     "All preset words are already in the list": "預設詞已全部在列表中",
-    "Added {{count}} preset words": "已新增 {{count}} 個預設詞"
+    "Added {{count}} preset words": "已新增 {{count}} 個預設詞",
+    "Exclude from content capture": "不採集內容",
+    "When enabled, requests made with this API key are not stored in captured content logs or generated image records.": "開啟後，使用此 API 金鑰發起的請求不會寫入採集內容日誌，也不會儲存生圖記錄。",
+    "Clear captured content": "清空採集內容",
+    "Confirm clearing captured content": "確認清空採集內容",
+    "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.": "這將永久刪除所有已採集的請求/回應內容及原始訓練樣本，且無法復原。",
+    "Cleared {{count}} captured entries": "已清空 {{count}} 條採集內容",
+    "No captured content to clear": "沒有可清空的採集內容",
+    "Failed to clear captured content": "清空採集內容失敗"
   }
 }

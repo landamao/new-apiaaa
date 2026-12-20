@@ -53,9 +53,11 @@ const originalAdapter = api.defaults.adapter
 let queryClient: QueryClient
 let respond: (url: URL) => unknown | Promise<unknown>
 const requests: URL[] = []
+const requestMethods: (string | undefined)[] = []
 const adapter = vi.fn<AxiosAdapter>(async (config) => {
   const url = new URL(config.url ?? '', 'http://localhost')
   requests.push(url)
+  requestMethods.push(config.method)
   return {
     data: await respond(url),
     status: 200,
@@ -96,6 +98,7 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   })
   requests.length = 0
+  requestMethods.length = 0
   respond = () => samples()
   api.defaults.adapter = adapter
 })
@@ -168,6 +171,61 @@ it.each(['network', 'business'] as const)(
     ).toBeDisabled()
   }
 )
+
+it('lets root clear captured content after confirmation and refreshes the list', async () => {
+  const user = userEvent.setup()
+  respond = (url) => {
+    if (url.pathname === '/api/prompt-security/training-samples') {
+      return samples([sample])
+    }
+    if (url.pathname === '/api/prompt-security/content') {
+      return { success: true, data: { deleted: 3 } }
+    }
+    throw new Error(`Unexpected request: ${url}`)
+  }
+  renderBrowser(ROLE.SUPER_ADMIN)
+  await screen.findByText(sample.input_preview)
+
+  await user.click(
+    screen.getByRole('button', { name: 'Clear captured content' })
+  )
+  const confirmButtons = screen.getAllByRole('button', {
+    name: 'Clear captured content',
+  })
+  const confirmButton = confirmButtons.at(-1)
+  if (!confirmButton) throw new Error('missing confirm button')
+  await user.click(confirmButton)
+
+  await waitFor(() =>
+    expect(
+      requests.filter(
+        (url) => url.pathname === '/api/prompt-security/content'
+      )
+    ).toHaveLength(1)
+  )
+  expect(
+    requests.some(
+      (url, index) =>
+        url.pathname === '/api/prompt-security/content' &&
+        requestMethods[index] === 'delete'
+    )
+  ).toBe(true)
+  await waitFor(() =>
+    expect(
+      requests.filter(
+        (url) => url.pathname === '/api/prompt-security/training-samples'
+      )
+    ).toHaveLength(2)
+  )
+})
+
+it('hides the clear action from admins who are not root', async () => {
+  renderBrowser(ROLE.ADMIN)
+  await screen.findByText('No data')
+  expect(
+    screen.queryByRole('button', { name: 'Clear captured content' })
+  ).not.toBeInTheDocument()
+})
 
 it('loads full stored input and output only after View, instead of reusing 200-byte previews', async () => {
   const user = userEvent.setup()

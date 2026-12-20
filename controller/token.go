@@ -38,6 +38,8 @@ type tokenRequest struct {
 	AutoGroups tokenAutoGroupsInput `json:"auto_groups"`
 	// 指针区分“未传”和显式 false：新建时未传即开启，更新时未传则保留原值。
 	AllowUserQuotaQuery *bool `json:"allow_user_quota_query"`
+	// 指针区分“未传”和显式 false：更新时未传则保留原值。
+	NoContentCapture *bool `json:"no_content_capture"`
 }
 
 type tokenResponse struct {
@@ -386,6 +388,7 @@ func AddToken(c *gin.Context) {
 		AutoGroups:      token.AutoGroups,
 	}
 	cleanToken.AllowUserQuotaQuery = request.AllowUserQuotaQuery == nil || *request.AllowUserQuotaQuery
+	cleanToken.NoContentCapture = request.NoContentCapture != nil && *request.NoContentCapture
 	err = cleanToken.Insert()
 	if err != nil {
 		common.ApiError(c, err)
@@ -485,6 +488,9 @@ func UpdateToken(c *gin.Context) {
 		if request.AllowUserQuotaQuery != nil {
 			cleanToken.AllowUserQuotaQuery = *request.AllowUserQuotaQuery
 		}
+		if request.NoContentCapture != nil {
+			cleanToken.NoContentCapture = *request.NoContentCapture
+		}
 		cleanToken.Group = token.Group
 
 		cleanToken.CrossGroupRetry = token.CrossGroupRetry
@@ -521,6 +527,7 @@ func UpdateToken(c *gin.Context) {
 				(previous.AllowIps != nil && cleanToken.AllowIps != nil && *previous.AllowIps != *cleanToken.AllowIps)},
 			{"channel_id", previous.ChannelId != cleanToken.ChannelId},
 			{"allow_user_quota_query", previous.AllowUserQuotaQuery != cleanToken.AllowUserQuotaQuery},
+			{"no_content_capture", previous.NoContentCapture != cleanToken.NoContentCapture},
 			{"group", previous.Group != cleanToken.Group},
 
 			{"cross_group_retry", previous.CrossGroupRetry != cleanToken.CrossGroupRetry},

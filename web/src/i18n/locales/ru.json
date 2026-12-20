@@ -7998,6 +7998,14 @@
     "Prompt blacklist cannot exceed 512 entries": "Чёрный список промптов не может превышать 512 записей",
     "Prompt blacklist must be a valid JSON string array": "Чёрный список промптов должен быть допустимым JSON-массивом строк",
     "All preset words are already in the list": "Все слова из предустановленного списка уже добавлены",
-    "Added {{count}} preset words": "Добавлено слов из предустановленного списка: {{count}}"
+    "Added {{count}} preset words": "Добавлено слов из предустановленного списка: {{count}}",
+    "Exclude from content capture": "Исключить из захвата контента",
+    "When enabled, requests made with this API key are not stored in captured content logs or generated image records.": "Если включено, запросы с этим API-ключом не сохраняются в журнале захваченного контента и в записях сгенерированных изображений.",
+    "Clear captured content": "Очистить захваченный контент",
+    "Confirm clearing captured content": "Подтвердите очистку захваченного контента",
+    "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.": "Это навсегда удалит все захваченные запросы/ответы и необработанные обучающие образцы. Это действие нельзя отменить.",
+    "Cleared {{count}} captured entries": "Очищено {{count}} захваченных записей",
+    "No captured content to clear": "Нет захваченного контента для очистки",
+    "Failed to clear captured content": "Не удалось очистить захваченный контент"
   }
 }
