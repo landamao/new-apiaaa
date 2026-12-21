@@ -366,39 +366,6 @@ func pricingAutoSyncFieldOption(field string) (string, bool) {
 	return option, exists
 }
 
-// pricingModelIsFreeTier reports whether a model name marks a free tier. Its
-// upstream entry carries the paid tier's price, so copying it would start
-// charging for something the operator publishes at no cost.
-func pricingModelIsFreeTier(name string) bool {
-	lower := strings.ToLower(strings.TrimSpace(name))
-	return lower == "free" ||
-		strings.HasSuffix(lower, "-free") ||
-		strings.HasSuffix(lower, ":free") ||
-		strings.HasSuffix(lower, "/free")
-}
-
-// freeTierPricingOverrides pins every price field to zero and leaves the model
-// on ratio billing, so a free model never inherits an upstream price through the
-// automatic sync.
-func freeTierPricingOverrides() map[string]any {
-	overrides := make(map[string]any, len(pricingSyncFields))
-	for _, field := range pricingSyncFields {
-		if field == billing_setting.BillingModeField || field == billing_setting.BillingExprField {
-			continue
-		}
-		if option, ok := pricingAutoSyncFieldOption(field); ok {
-			overrides[option] = float64(0)
-		}
-	}
-	if option, ok := pricingAutoSyncFieldOption(billing_setting.BillingModeField); ok {
-		overrides[option] = billing_setting.BillingModeRatio
-	}
-	if option, ok := pricingAutoSyncFieldOption(billing_setting.BillingExprField); ok {
-		overrides[option] = ""
-	}
-	return overrides
-}
-
 func buildPricingAutoSyncPlan(localData map[string]any, localNames []string, sources []pricingAutoSyncSource, addModels bool, catalog map[string]bool) pricingAutoSyncPlan {
 	plan := pricingAutoSyncPlan{
 		Selections:     make([]pricingAutoSyncSelection, 0),
@@ -413,13 +380,6 @@ func buildPricingAutoSyncPlan(localData map[string]any, localNames []string, sou
 	localValues := localPricingSyncValuesByName(localData)
 
 	for _, localName := range localNames {
-		if pricingModelIsFreeTier(localName) {
-			plan.Selections = append(plan.Selections, pricingAutoSyncSelection{
-				ModelName: localName,
-				Overrides: freeTierPricingOverrides(),
-			})
-			continue
-		}
 		normalizedName := normalizePricingModelName(localName)
 		local := localValues[localName]
 		matchedValues := make([]pricingAutoSyncMatchedValues, 0, len(indexes))
