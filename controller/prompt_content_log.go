@@ -243,6 +243,20 @@ func CleanupPromptContentLogs(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "", "data": gin.H{"deleted": removed}})
 }
 
+// ClearPromptContentLogs removes every captured content entry (both redacted
+// summaries and raw training samples).
+func ClearPromptContentLogs(c *gin.Context) {
+	if !requirePromptSecurityAdmin(c) {
+		return
+	}
+	removed, err := model.DeleteAllPromptContentLogs(context.Background())
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "", "data": gin.H{"deleted": removed}})
+}
+
 func ListTrainingSamples(c *gin.Context) {
 	if !requirePromptSecurityAdmin(c) {
 		return

@@ -157,6 +157,15 @@ export async function getTrainingSamples(
   return res.data
 }
 
+export async function clearPromptContentLogs(): Promise<number> {
+  const res = await api.delete('/api/prompt-security/content')
+  const data = requireServerSuccess(res.data) as
+    | { data?: { deleted?: unknown } }
+    | undefined
+  const deleted = data?.data?.deleted
+  return typeof deleted === 'number' && Number.isFinite(deleted) ? deleted : 0
+}
+
 export async function getGeneratedImages(
   params: GeneratedImageFilters & { p?: number; page_size?: number } = {}
 ): Promise<GeneratedImagesResponse> {

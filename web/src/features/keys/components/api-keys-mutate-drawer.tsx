@@ -781,6 +781,31 @@ export function ApiKeysMutateDrawer({
 
                     <FormField
                       control={form.control}
+                      name='no_content_capture'
+                      render={({ field }) => (
+                        <FormItem className={sideDrawerSwitchItemClassName()}>
+                          <div className='flex flex-col gap-0.5'>
+                            <FormLabel className='text-sm'>
+                              {t('Exclude from content capture')}
+                            </FormLabel>
+                            <FormDescription className='text-xs'>
+                              {t(
+                                'When enabled, requests made with this API key are not stored in captured content logs or generated image records.'
+                              )}
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
                       name='allow_user_quota_query'
                       render={({ field }) => (
                         <FormItem className={sideDrawerSwitchItemClassName()}>

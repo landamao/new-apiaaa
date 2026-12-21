@@ -8022,6 +8022,14 @@
     "Prompt blacklist cannot exceed 512 entries": "Prompt blacklist cannot exceed 512 entries",
     "Prompt blacklist must be a valid JSON string array": "Prompt blacklist must be a valid JSON string array",
     "All preset words are already in the list": "All preset words are already in the list",
-    "Added {{count}} preset words": "Added {{count}} preset words"
+    "Added {{count}} preset words": "Added {{count}} preset words",
+    "Exclude from content capture": "Exclude from content capture",
+    "When enabled, requests made with this API key are not stored in captured content logs or generated image records.": "When enabled, requests made with this API key are not stored in captured content logs or generated image records.",
+    "Clear captured content": "Clear captured content",
+    "Confirm clearing captured content": "Confirm clearing captured content",
+    "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.": "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.",
+    "Cleared {{count}} captured entries": "Cleared {{count}} captured entries",
+    "No captured content to clear": "No captured content to clear",
+    "Failed to clear captured content": "Failed to clear captured content"
   }
 }

@@ -7998,6 +7998,14 @@
     "Prompt blacklist cannot exceed 512 entries": "Danh sách đen prompt không được vượt quá 512 mục",
     "Prompt blacklist must be a valid JSON string array": "Danh sách đen prompt phải là mảng chuỗi JSON hợp lệ",
     "All preset words are already in the list": "Tất cả từ khóa mẫu đã có trong danh sách",
-    "Added {{count}} preset words": "Đã thêm {{count}} từ khóa mẫu"
+    "Added {{count}} preset words": "Đã thêm {{count}} từ khóa mẫu",
+    "Exclude from content capture": "Loại trừ khỏi thu thập nội dung",
+    "When enabled, requests made with this API key are not stored in captured content logs or generated image records.": "Khi bật, các yêu cầu thực hiện bằng khóa API này sẽ không được lưu vào nhật ký nội dung đã thu thập hoặc bản ghi hình ảnh đã tạo.",
+    "Clear captured content": "Xóa nội dung đã thu thập",
+    "Confirm clearing captured content": "Xác nhận xóa nội dung đã thu thập",
+    "This permanently deletes every captured request/response entry and raw training sample. This action cannot be undone.": "Thao tác này sẽ xóa vĩnh viễn mọi mục nội dung yêu cầu/phản hồi đã thu thập và mẫu huấn luyện thô. Không thể hoàn tác.",
+    "Cleared {{count}} captured entries": "Đã xóa {{count}} mục đã thu thập",
+    "No captured content to clear": "Không có nội dung đã thu thập để xóa",
+    "Failed to clear captured content": "Xóa nội dung đã thu thập thất bại"
   }
 }

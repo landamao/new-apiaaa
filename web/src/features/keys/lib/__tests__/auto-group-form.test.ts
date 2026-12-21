@@ -53,6 +53,7 @@ const baseApiKey: ApiKey = {
   allow_ips: '',
   channel_id: 0,
   allow_user_quota_query: false,
+  no_content_capture: false,
 }
 
 describe('API key Auto group form mapping', () => {

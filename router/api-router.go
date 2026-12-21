@@ -334,6 +334,7 @@ func SetApiRouter(router *gin.Engine) {
 		middleware.DeclareAccessTokenPermissionRoute(http.MethodGet, "/api/prompt-security/options", authz.ChannelRead)
 		middleware.DeclareAccessTokenPermissionRoute(http.MethodPut, "/api/prompt-security/options", authz.ChannelSensitiveWrite)
 		middleware.DeclareAccessTokenPermissionRoute(http.MethodGet, "/api/prompt-security/content", authz.ChannelRead)
+		middleware.DeclareAccessTokenPermissionRoute(http.MethodDelete, "/api/prompt-security/content", authz.ChannelSensitiveWrite)
 		middleware.DeclareAccessTokenPermissionRoute(http.MethodDelete, "/api/prompt-security/content/expired", authz.ChannelSensitiveWrite)
 		middleware.DeclareAccessTokenPermissionRoute(http.MethodGet, "/api/prompt-security/content/export", authz.ChannelRead)
 		middleware.DeclareAccessTokenPermissionRoute(http.MethodGet, "/api/prompt-security/training-samples", authz.ChannelRead)
@@ -344,6 +345,7 @@ func SetApiRouter(router *gin.Engine) {
 		apiRouter.GET("/prompt-security/content", middleware.AdminAuth(), controller.GetPromptContentLogs)
 		apiRouter.GET("/prompt-security/content/export", middleware.AdminAuth(), controller.ExportPromptContentPairs)
 		apiRouter.GET("/prompt-security/training-samples", middleware.AdminAuth(), controller.ListTrainingSamples)
+		apiRouter.DELETE("/prompt-security/content", middleware.RootAuth(), controller.ClearPromptContentLogs)
 		apiRouter.DELETE("/prompt-security/content/expired", middleware.RootAuth(), controller.CleanupPromptContentLogs)
 		// 生图记录：管理员查看用户生成的图片，图片文件按管理员权限单独鉴权。
 		generatedImageRoute := apiRouter.Group("/generated-images")

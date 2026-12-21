@@ -100,3 +100,24 @@ func TestCreatePromptContentLogTruncatesSummaries(t *testing.T) {
 	require.NoError(t, CreatePromptContentLog(entry))
 	assert.Len(t, string(entry.Content), 100)
 }
+
+func TestDeleteAllPromptContentLogsClearsEveryRow(t *testing.T) {
+	truncateTables(t)
+	now := time.Now().Unix()
+	seedPromptContentLog(t, "r1", PromptContentDirectionRequest, "raw", true, now-10, now+3600)
+	seedPromptContentLog(t, "r1", PromptContentDirectionResponse, "raw", true, now-9, now+3600)
+	seedPromptContentLog(t, "r2", PromptContentDirectionRequest, "summary", false, now-8, now+3600)
+	seedPromptContentLog(t, "old", PromptContentDirectionRequest, "stale", true, now-7200, now-3600)
+
+	removed, err := DeleteAllPromptContentLogs(context.Background())
+	require.NoError(t, err)
+	assert.EqualValues(t, 4, removed)
+
+	var remaining int64
+	require.NoError(t, LOG_DB.Model(&PromptContentLog{}).Count(&remaining).Error)
+	assert.Zero(t, remaining)
+
+	removed, err = DeleteAllPromptContentLogs(context.Background())
+	require.NoError(t, err)
+	assert.Zero(t, removed)
+}
